@@ -257,6 +257,36 @@ html[data-theme="dark"] .tab.active{color:#9BE86A;}
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
 }
+/* ======================= ПРОФИЛИ И АДМИН ======================= */
+.auth{position:fixed; inset:0; z-index:80; background:var(--bg); display:flex; align-items:center; justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px); overflow:auto;}
+.auth.hidden{display:none;}
+.auth-card{width:100%; max-width:420px; background:var(--card); border:2px solid var(--line); border-radius:24px; padding:22px 18px; box-shadow:0 6px 0 var(--shadow);}
+.auth-logo{font-size:52px; text-align:center; line-height:1;}
+.auth-title{font-weight:900; font-size:26px; text-align:center; margin-top:6px;}
+.auth-sub{text-align:center; color:var(--muted); font-weight:700; font-size:13px; margin:6px 0 16px;}
+.auth-error{color:#fff; background:var(--red); border-radius:12px; font-weight:700; font-size:13px; padding:10px 12px; margin-top:10px; display:none;}
+.auth-error.show{display:block;}
+.auth-link{display:block; width:100%; text-align:center; color:var(--blue-d); font-weight:800; font-size:14px; margin-top:14px; padding:8px;}
+.auth-server{border-top:2px solid var(--line); margin-top:12px; padding-top:12px;}
+.auth-server .field{min-height:44px; font-size:14px;}
+body.auth-open{overflow:hidden;}
+.adm-card{border:2px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px;}
+.adm-card.off{opacity:.55;}
+.adm-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.adm-name{font-weight:900; font-size:16px;}
+.adm-tag{font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:#fff; background:var(--green); border-radius:8px; padding:2px 6px; vertical-align:middle;}
+.adm-login{color:var(--muted); font-weight:700; font-size:12px;}
+.adm-xp{font-weight:900; font-size:14px; color:var(--green-d); white-space:nowrap;}
+.adm-stat{font-weight:700; font-size:13px; margin-top:6px;}
+.adm-when{color:var(--muted); font-weight:700; font-size:12px; margin-top:2px;}
+.adm-actions{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;}
+.adm-actions .btn{width:auto; flex:1 1 auto; padding:8px 10px; min-height:38px; font-size:13px;}
+.adm-days{display:flex; gap:4px; align-items:flex-end; height:92px;}
+.adm-day{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%;}
+.adm-day-bar{width:100%; height:100%; background:var(--card2); border-radius:6px; display:flex; align-items:flex-end; overflow:hidden;}
+.adm-day-bar>div{width:100%; background:var(--green); border-radius:6px; min-height:2px;}
+.adm-day-n{font-size:10px; color:var(--muted); font-weight:800; margin-top:2px;}
 </style>
 </head>
 <body>
@@ -333,6 +363,18 @@ html[data-theme="dark"] .tab.active{color:#9BE86A;}
     <section class="screen" id="screen-settings">
       <div class="card" style="margin-bottom:16px;">
         <div class="set-row">
+          <div class="lbl" id="accName">Профиль<small>—</small></div>
+          <button class="btn grey small" id="accLogoutBtn">Выйти</button>
+        </div>
+        <div class="set-row">
+          <div class="lbl">Синхронизация<small id="syncState">—</small></div>
+          <button class="btn grey small" id="accSyncBtn">Обновить</button>
+        </div>
+        <button class="btn grey small" id="accPassBtn" style="width:100%; margin-top:10px;">Сменить пароль</button>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="set-row">
           <div class="lbl">Твоё имя</div>
           <input class="field" id="nameField" style="max-width:190px;" maxlength="24" placeholder="Как тебя зовут?">
         </div>
@@ -362,9 +404,16 @@ html[data-theme="dark"] .tab.active{color:#9BE86A;}
           <button class="btn blue small" id="enableNotifBtn" style="width:100%;">Разрешить уведомления</button>
           <button class="btn grey small" id="testNotifBtn" style="width:100%;">Проверить</button>
         </div>
-        <div class="hint" style="margin-top:12px;">
-          Честно: на iOS напоминание срабатывает, только пока приложение открыто (или сразу при возврате в него).
-          Фоновые push требуют сервера — место для них в коде помечено, локальная часть работает.
+        <div style="border-top:2px solid var(--line); margin-top:14px; padding-top:4px;">
+          <div class="set-row" style="border-bottom:0; padding-bottom:2px;">
+            <div class="lbl">Фоновые уведомления<small id="pushState">не подключены</small></div>
+            <button class="switch" id="pushSwitch" aria-label="Фоновые уведомления"></button>
+          </div>
+          <input class="field" id="pushWorker" placeholder="адрес сервера, https://…workers.dev" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+          <button class="btn grey small" id="pushTestBtn" style="width:100%; margin-top:10px;">Проверить фоновое</button>
+          <div class="hint" style="margin-top:10px;">
+            С сервером напоминания приходят, даже когда приложение закрыто. Без него — только пока оно открыто.
+          </div>
         </div>
       </div>
 
@@ -398,14 +447,52 @@ html[data-theme="dark"] .tab.active{color:#9BE86A;}
         Сделано с любовью 💚<br><span id="buildInfo"></span>
       </div>
     </section>
+
+    <!-- ================= АДМИН ================= -->
+    <section class="screen" id="screen-admin">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <div style="font-weight:900; font-size:17px;">Профили</div>
+          <button class="btn grey small" id="adminAddBtn">＋ Профиль</button>
+        </div>
+        <div class="hint" id="adminHint">—</div>
+        <div id="adminUsers" style="margin-top:10px;"></div>
+        <button class="btn blue small" id="adminRefreshBtn" style="width:100%; margin-top:4px;">Обновить данные</button>
+      </div>
+      <div class="hint" style="text-align:center; padding:0 10px;">
+        Администратор видит прогресс профилей, добавляет им задачи, сбрасывает пароли и закрывает сеансы.
+      </div>
+    </section>
   </main>
 
   <nav class="tabs">
     <button class="tab active" data-tab="today"><span class="ico">✅</span>Сегодня</button>
     <button class="tab" data-tab="progress"><span class="ico">📊</span>Прогресс</button>
     <button class="tab" data-tab="shop"><span class="ico">🎁</span>Плюшки</button>
+    <button class="tab" data-tab="admin" id="adminTab" style="display:none;"><span class="ico">🛡</span>Админ</button>
     <button class="tab" data-tab="settings"><span class="ico">⚙️</span>Настройки</button>
   </nav>
+</div>
+
+<div id="authOverlay" class="auth hidden">
+  <div class="auth-card">
+    <div class="auth-logo">🐣</div>
+    <div class="auth-title">Задачки</div>
+    <div class="auth-sub" id="authSub">Вход в свой профиль</div>
+    <input class="field" id="authLogin" placeholder="Логин" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username">
+    <input class="field" id="authPassword" type="password" placeholder="Пароль" autocomplete="current-password" style="margin-top:10px;">
+    <div id="regFields" style="display:none;">
+      <input class="field" id="authName" placeholder="Имя" maxlength="24" style="margin-top:10px;">
+      <input class="field" id="authPassword2" type="password" placeholder="Пароль ещё раз" autocomplete="new-password" style="margin-top:10px;">
+    </div>
+    <button class="btn blue" id="authBtn" style="width:100%; margin-top:14px;">Войти</button>
+    <div class="auth-error" id="authError"></div>
+    <button class="auth-link" id="authToggle">Первый запуск — создать профиль администратора</button>
+    <div class="auth-server">
+      <div class="hint" style="margin-bottom:6px;">Адрес сервера</div>
+      <input class="field" id="authServer" placeholder="https://…workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+    </div>
+  </div>
 </div>
 
 <div id="modalRoot"><div class="modal-back" id="modalBack"></div></div>
@@ -446,7 +533,33 @@ function humanDate(d) {
 
 /* ------------------------------ СОСТОЯНИЕ --------------------------------- */
 const LS_KEY = 'wifeTracker.v1';
-const BUILD = '28.12.2026';
+const BUILD = '29.12.2026 · профили';
+const APP_SERVER_DEFAULT = 'https://zadachki-push.kuzmin-wife-app.workers.dev';
+const SESSION_KEY = 'wifeTracker.session';
+const SERVER_KEY = 'wifeTracker.server';
+
+// Профиль, под которым работает этот телефон. null — ещё не вошли.
+function readSession() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (raw && raw.token && raw.login) return raw;
+  } catch (e) { /* сохранения нет — не страшно */ }
+  return null;
+}
+let session = readSession();
+let stateVersion = 0;
+const sync = { rev: 0, dirty: false, busy: false, lastOk: 0, error: '', timer: null };
+
+function serverBase() {
+  return String((session && session.server) || localStorage.getItem(SERVER_KEY) || APP_SERVER_DEFAULT).replace(/\/+$/, '');
+}
+function cacheKey() { return 'wifeTracker.v1' + (session && session.login ? '.' + session.login : ''); }
+function deviceName() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone/.test(ua)) return 'iPhone';
+  if (/iPad/.test(ua)) return 'iPad';
+  return 'браузер';
+}
 
 const DEFAULT_TASKS = [
   { id: 'clean', emoji: '🧹', title: 'Уборка',          xp: 20 },
@@ -489,7 +602,8 @@ function defaultState() {
       theme: 'auto',
       sound: true,
       haptics: true,
-      reminders: DEFAULT_REMINDERS.map(r => Object.assign({}, r))
+      reminders: DEFAULT_REMINDERS.map(r => Object.assign({}, r)),
+      push: { worker: '', endpoint: '', enabled: false, syncedAt: 0 }
     },
     lastRolloverDay: null,
     reminderLog: {}      // 'id@YYYY-MM-DD' → ts отправки
@@ -498,7 +612,7 @@ function defaultState() {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(LS_KEY);
+    const raw = localStorage.getItem(cacheKey());
     if (!raw) return defaultState();
     return migrate(JSON.parse(raw));
   } catch (e) {
@@ -510,13 +624,16 @@ function loadState() {
 // Приводим сохранение к актуальной схеме: недостающее добавляем, лишнее не ломает
 function migrate(s) {
   const base = defaultState();
-  const out = Object.assign(base, s || {});
-  out.settings = Object.assign(base.settings, (s && s.settings) || {});
-  if (!Array.isArray(out.tasks) || out.tasks.length === 0) out.tasks = base.tasks;
-  if (!Array.isArray(out.rewards)) out.rewards = base.rewards;
+  const src = s || {};
+  const settingsBase = base.settings;
+  const out = Object.assign(base, src);
+  out.settings = Object.assign({}, settingsBase, src.settings || {});
+  if (!Array.isArray(out.tasks) || out.tasks.length === 0) out.tasks = DEFAULT_TASKS.map(t => Object.assign({}, t));
+  if (!Array.isArray(out.rewards)) out.rewards = DEFAULT_REWARDS.map(r => Object.assign({}, r));
   if (!Array.isArray(out.settings.reminders) || out.settings.reminders.length === 0) {
-    out.settings.reminders = base.settings.reminders;
+    out.settings.reminders = settingsBase.reminders.map(r => Object.assign({}, r));
   }
+  out.settings.push = Object.assign({ worker: '', endpoint: '', enabled: false, syncedAt: 0 }, out.settings.push || {});
   if (!out.days || typeof out.days !== 'object') out.days = {};
   if (!out.frozen || typeof out.frozen !== 'object') out.frozen = {};
   if (!out.achievements || typeof out.achievements !== 'object') out.achievements = {};
@@ -530,8 +647,15 @@ function migrate(s) {
 let state = loadState();
 
 function save() {
+  persistLocal();
+  stateVersion++;
+  queueSync();
+}
+
+// Копия на телефоне: нужна, чтобы приложение открывалось без сети.
+function persistLocal() {
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    localStorage.setItem(cacheKey(), JSON.stringify(state));
   } catch (e) {
     toast('Не получилось сохранить — возможно, хранилище переполнено');
   }
@@ -904,6 +1028,9 @@ function renderSettings() {
   $('#enableNotifBtn').textContent = perm === 'granted' ? 'Уведомления включены' : 'Разрешить уведомления';
   $('#enableNotifBtn').disabled = perm === 'granted' || perm === 'unsupported';
 
+  renderAccount();
+  renderPushSettings();
+
   $('#reminderList').innerHTML = state.settings.reminders.map(r =>
     '<div class="set-row">'
     + '<div class="lbl">' + esc(r.title) + '<small>каждый день</small></div>'
@@ -1201,6 +1328,7 @@ function switchTab(name) {
   $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'admin') loadAdmin(true);
 }
 $$('.tab').forEach(t => t.addEventListener('click', () => { buzz(6); switchTab(t.dataset.tab); }));
 
@@ -1243,6 +1371,7 @@ $('#reminderList').addEventListener('click', e => {
     save();
     renderSettings();
     scheduleReminderTimer();
+    pushSync();
     toast(r.enabled ? 'Напомню в ' + r.time : 'Напоминание выключено');
     return;
   }
@@ -1256,7 +1385,7 @@ $('#reminderList').addEventListener('click', e => {
         const time = $('#newRemTime', sheet).value || '12:00';
         if (!title) { toast('Нужно название'); return false; }
         state.settings.reminders.push({ id: uid(), title: title, time: time, enabled: true });
-        save(); renderSettings(); scheduleReminderTimer(); toast('Добавлено');
+        save(); renderSettings(); scheduleReminderTimer(); pushSync(); toast('Добавлено');
       } }, { label: 'Отмена', kind: 'grey' }]
     });
   }
@@ -1270,6 +1399,7 @@ $('#reminderList').addEventListener('change', e => {
   r.time = inp.value || r.time;
   save();
   scheduleReminderTimer();
+  pushSync();
   toast('Время: ' + r.time);
 });
 
@@ -1421,19 +1551,212 @@ function testNotification() {
   });
 }
 
-/* Заглушка для будущих настоящих push: нужен сервер с VAPID-ключами.
-   Приём на стороне service worker уже реализован (событие 'push' в sw.js),
-   поэтому когда появится сервер — достаточно отправить ему подписку и слать push. */
-async function sendPushViaServer(payload) {
-  // TODO: заменить на реальный эндпоинт, например:
-  // const sub = await (await navigator.serviceWorker.getRegistration()).pushManager.getSubscription();
-  // await fetch('/api/push', { method: 'POST', body: JSON.stringify({ subscription: sub, payload: payload }) });
-  console.info('sendPushViaServer: сервер Web Push ещё не подключён', payload);
-  return false;
+/* ---------------------- Фоновые уведомления через сервер -------------------
+   Сервер — Cloudflare Worker (папка push-worker). Приложение знает только его
+   адрес; публичный VAPID-ключ спрашивает у сервера сам, поэтому менять здесь
+   ничего не нужно. */
+const PUSH_TIMEOUT = 9000;
+
+function pushCfg() {
+  if (!state.settings.push) state.settings.push = { worker: '', endpoint: '', enabled: false, syncedAt: 0 };
+  return state.settings.push;
 }
+
+function pushWorkerBase() {
+  return String(pushCfg().worker || serverBase() || '').trim().replace(/\/+$/, '');
+}
+
+function pushSupported() {
+  return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+}
+
+function relTime(ts) {
+  if (!ts) return '';
+  const diff = Date.now() - ts;
+  if (diff < 60000) return 'только что';
+  if (diff < 3600000) return Math.round(diff / 60000) + ' мин назад';
+  if (diff < 86400000) return Math.round(diff / 3600000) + ' ч назад';
+  const d = new Date(ts);
+  return d.getDate() + ' ' + MONTHS[d.getMonth()];
+}
+
+function renderPushSettings() {
+  const cfg = pushCfg();
+  const field = $('#pushWorker');
+  if (document.activeElement !== field) field.value = cfg.worker || '';
+  $('#pushSwitch').classList.toggle('on', !!cfg.enabled);
+
+  let text;
+  if (!pushSupported()) text = 'этот браузер не умеет фоновые push';
+  else if (!pushWorkerBase()) text = 'укажи адрес сервера и включи';
+  else if (cfg.enabled && cfg.endpoint) text = 'подключены · ' + (cfg.syncedAt ? relTime(cfg.syncedAt) : 'синхронизировано');
+  else if (cfg.enabled) text = 'включены, но сервер не ответил';
+  else text = 'не подключены';
+  $('#pushState').textContent = text;
+  $('#pushTestBtn').disabled = !pushWorkerBase();
+}
+
+function b64ToBytes(base64) {
+  const s = String(base64).replace(/-/g, '+').replace(/_/g, '/');
+  const pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
+  const bin = atob(s + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function pushCall(path, body) {
+  const base = pushWorkerBase();
+  if (!base) throw new Error('нет адреса сервера');
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), PUSH_TIMEOUT) : null;
+  try {
+    const headers = {};
+    if (body) headers['content-type'] = 'application/json';
+    if (session && session.token) headers['authorization'] = 'Bearer ' + session.token;
+    const res = await fetch(base + path, {
+      method: body ? 'POST' : 'GET',
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function swRegistration() {
+  if (!('serviceWorker' in navigator)) return null;
+  const existing = await navigator.serviceWorker.getRegistration();
+  if (existing) return existing;
+  return await navigator.serviceWorker.ready;
+}
+
+function pushPayloadReminders() {
+  return state.settings.reminders
+    .filter(r => r.enabled)
+    .map(r => ({ id: r.id, title: r.title, time: r.time }));
+}
+
+/* Подписка на сервере: спрашиваем ключ, оформляем push-подписку, отправляем её.
+   silent = true — из фона, без тостов и без запроса разрешения. */
+async function pushSubscribe(silent) {
+  const cfg = pushCfg();
+  if (!pushSupported()) {
+    if (!silent) toast('Этот браузер не умеет фоновые уведомления');
+    return false;
+  }
+  if (!pushWorkerBase()) {
+    if (!silent) toast('Сначала укажи адрес сервера');
+    return false;
+  }
+  try {
+    if (Notification.permission === 'default' && !silent) {
+      const p = await Notification.requestPermission();
+      if (p !== 'granted') { toast('Без разрешения на уведомления не получится'); return false; }
+    }
+    if (Notification.permission !== 'granted') return false;
+
+    const reg = await swRegistration();
+    if (!reg || !reg.pushManager) {
+      if (!silent) toast('Нужен https и установка на экран «Домой»');
+      return false;
+    }
+
+    const key = await pushCall('/key');
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: b64ToBytes(key.publicKey)
+      });
+    }
+
+    await pushCall('/subscribe', {
+      subscription: sub.toJSON(),
+      reminders: pushPayloadReminders(),
+      tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Moscow'),
+      name: state.name || ''
+    });
+
+    cfg.endpoint = sub.endpoint || '';
+    cfg.enabled = true;
+    cfg.syncedAt = Date.now();
+    save();
+    renderSettings();
+    if (!silent) toast('Фоновые уведомления подключены ✅');
+    return true;
+  } catch (e) {
+    cfg.enabled = false;
+    save();
+    renderSettings();
+    if (!silent) toast('Сервер не ответил — проверь адрес');
+    return false;
+  }
+}
+
+async function pushUnsubscribe(silent) {
+  const cfg = pushCfg();
+  try {
+    const reg = await swRegistration();
+    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    if (sub) {
+      await pushCall('/unsubscribe', { endpoint: sub.endpoint });
+      await sub.unsubscribe();
+    }
+  } catch (e) {
+    // сервер мог не ответить — подписку снимаем всё равно, ниже
+  }
+  cfg.enabled = false;
+  cfg.endpoint = '';
+  cfg.syncedAt = 0;
+  save();
+  renderSettings();
+  if (!silent) toast('Фоновые уведомления выключены');
+}
+
+/* Тихая досылка расписания: вызывается после правки напоминаний и при запуске */
+let pushSyncTimer = null;
+function pushSync() {
+  if (!pushCfg().enabled) return;
+  clearTimeout(pushSyncTimer);
+  pushSyncTimer = setTimeout(() => { pushSubscribe(true); }, 1200);
+}
+
+async function pushTest() {
+  const ok = await pushSubscribe(false);
+  if (!ok) return;
+  try {
+    const reg = await swRegistration();
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) { toast('Подписка не найдена'); return; }
+    await pushCall('/test', { subscription: sub.toJSON() });
+    toast('Тестовое уведомление ушло — смотри на заблокированный экран');
+  } catch (e) {
+    toast('Сервер не смог отправить уведомление');
+  }
+}
+
+/* Обратная совместимость: старое имя из комментариев в коде */
+async function sendPushViaServer() { return pushTest(); }
 
 $('#enableNotifBtn').addEventListener('click', askNotificationPermission);
 $('#testNotifBtn').addEventListener('click', testNotification);
+
+$('#pushSwitch').addEventListener('click', () => {
+  if (pushCfg().enabled) pushUnsubscribe(false);
+  else pushSubscribe(false);
+});
+
+$('#pushWorker').addEventListener('change', e => {
+  pushCfg().worker = (e.target.value || '').trim();
+  save();
+  renderPushSettings();
+});
+
+$('#pushTestBtn').addEventListener('click', pushTest);
 
 function parseTime(s) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ''));
@@ -1626,6 +1949,7 @@ function startOnboarding() {
 /* Полночь и возврат в приложение */
 let lastDay = nowKey();
 function tick() {
+  if (!started) return;          // профиль не выбран — тикать нечему
   const today = nowKey();
   if (today !== lastDay) {
     lastDay = today;
@@ -1642,6 +1966,7 @@ document.addEventListener('visibilitychange', () => {
     renderAll();
     reminderTick();
     scheduleReminderTimer();
+    if (session) pullState(false);
   }
 });
 window.addEventListener('focus', () => { reminderTick(); });
@@ -1652,19 +1977,730 @@ function registerServiceWorker() {
   navigator.serviceWorker.register('./sw.js').then(() => {
     // если разрешение уже есть — проверим, не пропустили ли напоминание
     reminderTick();
+    // и досылаем серверу актуальное расписание (подписка могла обновиться)
+    pushSync();
   }).catch(err => console.warn('Service worker не зарегистрирован (нужен HTTPS)', err));
+
+  // service worker сообщает, что push-подписка переоформлена браузером
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'push-resubscribed') pushSync();
+  });
 }
 
 window.addEventListener('load', registerServiceWorker);
 
-/* Старт */
-function init() {
+/* ====================== ПРОФИЛИ, СИНХРОНИЗАЦИЯ, АДМИН ===================== */
+let authMode = 'login';
+let started = false;
+
+function tzName() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Moscow'; } catch (e) { return 'Europe/Moscow'; }
+}
+
+function saveSession(s) {
+  session = s;
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) { /* приватный режим */ }
+}
+
+function clearSession() {
+  session = null;
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* и ладно */ }
+}
+
+function setAuthBusy(busy) {
+  const btn = $('#authBtn');
+  if (!btn) return;
+  btn.disabled = !!busy;
+  btn.textContent = busy ? 'Подождите…' : (authMode === 'register' ? 'Создать профиль' : 'Войти');
+}
+
+function authError(text) {
+  const el = $('#authError');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('show', !!text);
+}
+
+function setAuthMode(mode) {
+  authMode = mode === 'register' ? 'register' : 'login';
+  const reg = authMode === 'register';
+  $('#regFields').style.display = reg ? '' : 'none';
+  $('#authBtn').textContent = reg ? 'Создать профиль' : 'Войти';
+  $('#authToggle').textContent = reg ? 'У меня уже есть профиль — войти' : 'Первый запуск — создать профиль администратора';
+  $('#authSub').textContent = reg ? 'Этот профиль станет администратором' : 'Вход в свой профиль';
+  authError('');
+}
+
+function showAuth(message) {
+  const ov = $('#authOverlay');
+  if (ov) ov.classList.remove('hidden');
+  document.body.classList.add('auth-open');
+  setAuthMode('login');
+  const srv = $('#authServer');
+  if (srv) srv.value = serverBase();
+  authError(message || '');
+}
+
+function hideAuth() {
+  const ov = $('#authOverlay');
+  if (ov) ov.classList.add('hidden');
+  document.body.classList.remove('auth-open');
+}
+
+/* --------------------------------- сеть ----------------------------------- */
+const API_TIMEOUT = 12000;
+
+async function api(path, opts) {
+  opts = opts || {};
+  const base = serverBase();
+  if (!base) throw new Error('не указан адрес сервера');
+  const headers = {};
+  if (opts.body !== undefined) headers['content-type'] = 'application/json';
+  if (session && session.token) headers['authorization'] = 'Bearer ' + session.token;
+
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), API_TIMEOUT) : null;
+  let res;
+  try {
+    res = await fetch(base + path, {
+      method: opts.method || (opts.body !== undefined ? 'POST' : 'GET'),
+      headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+  } catch (e) {
+    const err = new Error('сервер не отвечает');
+    err.status = 0;
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok) {
+    const err = new Error((data && (data.message || data.error)) || ('HTTP ' + res.status));
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data || {};
+}
+
+/* --------------------------------- вход ----------------------------------- */
+async function applyServerAddress() {
+  const field = $('#authServer');
+  const server = String((field && field.value) || '').trim().replace(/\/+$/, '') || APP_SERVER_DEFAULT;
+  try { localStorage.setItem(SERVER_KEY, server); } catch (e) { /* и ладно */ }
+  return server;
+}
+
+async function doLogin() {
+  const login = ($('#authLogin').value || '').trim().toLowerCase();
+  const password = $('#authPassword').value || '';
+  if (!login || !password) { authError('Нужны логин и пароль'); return; }
+  setAuthBusy(true);
+  authError('');
+  try {
+    const server = await applyServerAddress();
+    const r = await api('/login', { body: { login, password, device: deviceName(), tz: tzName() } });
+    saveSession({ token: r.token, login: r.user.login, name: r.user.name, role: r.user.role, server });
+    await afterAuth();
+  } catch (e) {
+    authError(e.status === 401 ? 'Неверный логин или пароль' : (e.message || 'Не удалось войти'));
+  } finally {
+    setAuthBusy(false);
+  }
+}
+
+async function doRegister() {
+  const login = ($('#authLogin').value || '').trim().toLowerCase();
+  const name = ($('#authName').value || '').trim();
+  const p1 = $('#authPassword').value || '';
+  const p2 = $('#authPassword2').value || '';
+  if (!login) { authError('Логин латиницей: 3–32 символа'); return; }
+  if (p1.length < 6) { authError('Пароль не короче 6 символов'); return; }
+  if (p1 !== p2) { authError('Пароли не совпадают'); return; }
+  setAuthBusy(true);
+  authError('');
+  try {
+    const server = await applyServerAddress();
+    const r = await api('/register', { body: { login, password: p1, name, device: deviceName(), tz: tzName() } });
+    saveSession({ token: r.token, login: r.user.login, name: r.user.name, role: r.user.role, server });
+    await afterAuth();
+  } catch (e) {
+    authError(e.message || 'Не удалось создать профиль');
+  } finally {
+    setAuthBusy(false);
+  }
+}
+
+/* Подтягиваем прогресс этого телефона, если профиль на сервере ещё пустой:
+   так данные, накопленные до появления аккаунтов, не теряются. */
+function adoptLocalProgress() {
+  if (Object.keys(state.days || {}).length) return false;
+  let legacy = null;
+  try { legacy = JSON.parse(localStorage.getItem('wifeTracker.v1') || 'null'); } catch (e) { legacy = null; }
+  if (!legacy || !legacy.days || !Object.keys(legacy.days).length) return false;
+  state = mergeStates(state, migrate(legacy));
+  if (!state.name && legacy.name) state.name = legacy.name;
+  return true;
+}
+
+async function afterAuth() {
+  let r = { state: null, rev: 0 };
+  try { r = await api('/state'); } catch (e) {
+    if (e.status === 401) { handleUnauthorized(); return; }
+    throw e;
+  }
+  state = r.state ? migrate(r.state) : defaultState();
+  sync.rev = Number(r.rev) || 0;
+  sync.dirty = false;
+  sync.lastOk = Date.now();
+  sync.error = '';
+  if (adoptLocalProgress()) toast('Прогресс с этого телефона перенесён в профиль');
+  if (!state.name && session.name) state.name = session.name;
+  if (!state.settings.push) state.settings.push = { worker: '', endpoint: '', enabled: false, syncedAt: 0 };
+  state.settings.push.worker = session.server || serverBase();
+  persistLocal();
+  hideAuth();
+  if (isAdmin()) $('#adminTab').style.display = '';
+  startApp();
+  setTimeout(() => queueSync(400), 250);
+  toast('Привет, ' + (state.name || session.login) + ' 💚');
+}
+
+function handleUnauthorized() {
+  clearSession();
+  started = false;
+  showAuth('Вход истёк — войдите заново');
+}
+
+/* ------------------------------ синхронизация ----------------------------- */
+function queueSync(delay) {
+  if (!session) return;
+  sync.dirty = true;
+  renderSyncState();
+  clearTimeout(sync.timer);
+  sync.timer = setTimeout(flushSync, delay == null ? 1200 : delay);
+}
+
+async function flushSync() {
+  if (!session) return;
+  if (sync.busy) { queueSync(1500); return; }
+  sync.busy = true;
+  const versionAtStart = stateVersion;
+  renderSyncState();
+  try {
+    const r = await api('/state', { method: 'PUT', body: { baseRev: sync.rev, state: state } });
+    sync.rev = Number(r.rev) || sync.rev + 1;
+    sync.lastOk = Date.now();
+    sync.error = '';
+    if (stateVersion === versionAtStart) sync.dirty = false;
+  } catch (e) {
+    if (e.status === 401) { handleUnauthorized(); return; }
+    if (e.status === 409 && e.data && e.data.state) {
+      sync.rev = Number(e.data.rev) || 0;
+      state = mergeStates(state, migrate(e.data.state));
+      persistLocal();
+      renderAll();
+      sync.dirty = true;
+      sync.error = 'объединено с сервером';
+    } else {
+      sync.error = e.status === 0 ? 'нет сети' : 'не сохранилось';
+    }
+  } finally {
+    sync.busy = false;
+    renderSyncState();
+  }
+  if (session && sync.dirty) queueSync(sync.error && sync.error !== 'объединено с сервером' ? 8000 : 700);
+}
+
+async function pullState(manual) {
+  if (!session || sync.busy) return false;
+  if (sync.dirty) { if (manual) toast('Сначала отправлю свои правки'); return false; }
+  try {
+    const r = await api('/state?since=' + encodeURIComponent(sync.rev));
+    sync.lastOk = Date.now();
+    if (r.unchanged) { renderSyncState(); if (manual) toast('Уже актуально'); return false; }
+    if (r.state && Number(r.rev) !== sync.rev) {
+      state = migrate(r.state);
+      sync.rev = Number(r.rev) || 0;
+      persistLocal();
+      applyTheme();
+      renderAll();
+      renderSyncState();
+      toast(manual ? 'Обновлено с сервера' : 'Изменения с другого устройства');
+      return true;
+    }
+    renderSyncState();
+  } catch (e) {
+    if (e.status === 401) handleUnauthorized();
+    else { sync.error = 'нет сети'; renderSyncState(); }
+  }
+  return false;
+}
+
+/* Объединение двух версий прогресса: дни, задачи и покупки складываются,
+   оформление и имя берутся с этого устройства. */
+function mergeStates(local, remote) {
+  const a = migrate(local || {});
+  const b = migrate(remote || {});
+  const out = Object.assign({}, b, a);
+
+  const days = {};
+  const keys = Object.keys(Object.assign({}, b.days || {}, a.days || {}));
+  keys.forEach(k => {
+    const d1 = (a.days || {})[k] || {};
+    const d2 = (b.days || {})[k] || {};
+    const done = Object.assign({}, d2.done || {}, d1.done || {});
+    const awards = {};
+    Object.keys(done).forEach(id => {
+      const aw = (d1.awards && d1.awards[id]) || (d2.awards && d2.awards[id]);
+      if (aw) awards[id] = { xp: Number(aw.xp) || 0, coins: Number(aw.coins) || 0 };
+    });
+    const complete = Object.keys(done).every(id => awards[id]);
+    const sum = field => Object.keys(awards).reduce((n, id) => n + awards[id][field], 0);
+    days[k] = {
+      done,
+      awards,
+      xp: complete ? sum('xp') : Math.max(Number(d1.xp) || 0, Number(d2.xp) || 0),
+      coins: complete ? sum('coins') : Math.max(Number(d1.coins) || 0, Number(d2.coins) || 0),
+      perfect: !!(d1.perfect || d2.perfect)
+    };
+  });
+  out.days = days;
+  out.frozen = Object.assign({}, b.frozen || {}, a.frozen || {});
+  out.achievements = Object.assign({}, b.achievements || {}, a.achievements || {});
+
+  const purchases = [];
+  const bought = {};
+  [].concat(a.purchases || [], b.purchases || []).forEach(p => {
+    if (!p || bought[p.id]) return;
+    bought[p.id] = true;
+    purchases.push(p);
+  });
+  purchases.sort((x, y) => String(y.at || '').localeCompare(String(x.at || '')));
+  out.purchases = purchases;
+
+  const tasks = [];
+  const taskIds = {};
+  [].concat(a.tasks || [], b.tasks || []).forEach(t => {
+    if (!t || taskIds[t.id]) return;
+    taskIds[t.id] = true;
+    tasks.push(t);
+  });
+  out.tasks = tasks;
+
+  const rewards = [];
+  const rewardIds = {};
+  [].concat(a.rewards || [], b.rewards || []).forEach(r => {
+    if (!r || rewardIds[r.id]) return;
+    rewardIds[r.id] = true;
+    rewards.push(r);
+  });
+  out.rewards = rewards;
+
+  out.xp = Object.keys(days).reduce((n, k) => n + (days[k].xp || 0), 0);
+  const earned = Object.keys(days).reduce((n, k) => n + (days[k].coins || 0), 0);
+  out.coins = Math.max(0, earned - purchases.reduce((n, p) => n + (Number(p.price) || 0), 0));
+  out.bestStreak = Math.max(Number(a.bestStreak) || 0, Number(b.bestStreak) || 0);
+  out.name = a.name || b.name || '';
+  out.onboarded = !!(a.onboarded || b.onboarded);
+  out.settings = a.settings || b.settings;
+  out.lastRolloverDay = String(a.lastRolloverDay || b.lastRolloverDay || '') || null;
+  out.reminderLog = Object.assign({}, b.reminderLog || {}, a.reminderLog || {});
+  return out;
+}
+
+function fmtWhen(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  const today = nowKey();
+  const k = dayKey(d);
+  const hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  if (k === today) return 'сегодня в ' + hm;
+  if (k === addDays(today, -1)) return 'вчера в ' + hm;
+  return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' в ' + hm;
+}
+
+function renderSyncState() {
+  const el = $('#syncState');
+  if (!el) return;
+  if (!session) { el.textContent = 'без профиля'; return; }
+  let text;
+  if (sync.busy) text = 'отправляю…';
+  else if (sync.error) text = sync.error + (sync.lastOk ? ' · ' + relTime(sync.lastOk) : '');
+  else if (sync.dirty) text = 'жду отправки…';
+  else text = 'синхронизировано' + (sync.lastOk ? ' · ' + relTime(sync.lastOk) : '');
+  el.textContent = text;
+}
+
+function renderAccount() {
+  const nameEl = $('#accName');
+  if (!nameEl || !session) return;
+  const role = session.role === 'admin' ? 'администратор' : 'участник';
+  nameEl.innerHTML = esc(state.name || session.name || session.login) + '<small>' + esc(session.login + ' · ' + role) + '</small>';
+  renderSyncState();
+}
+
+/* -------------------------------- админ ----------------------------------- */
+const admin = { users: [], loading: false, note: '' };
+
+function isAdmin() { return !!(session && session.role === 'admin'); }
+
+async function loadAdmin(quiet) {
+  if (!isAdmin()) return;
+  admin.loading = true;
+  renderAdmin();
+  try {
+    const r = await api('/admin/users');
+    admin.users = Array.isArray(r.users) ? r.users : [];
+    admin.note = '';
+  } catch (e) {
+    if (e.status === 401) { handleUnauthorized(); return; }
+    admin.note = e.status === 403 ? 'нет прав администратора' : 'сервер не ответил';
+  } finally {
+    admin.loading = false;
+    renderAdmin();
+    if (!quiet && !admin.note) toast('Данные обновлены');
+  }
+}
+
+function renderAdmin() {
+  const box = $('#adminUsers');
+  if (!box || !isAdmin()) return;
+  const hint = $('#adminHint');
+  if (hint) {
+    hint.textContent = admin.loading ? 'Загружаю…'
+      : admin.note ? admin.note
+      : 'Профилей: ' + admin.users.length + (sync.lastOk ? ' · данные на ' + relTime(sync.lastOk) : '');
+  }
+  box.innerHTML = admin.users.map(u => {
+    const st = u.stats || {};
+    const actions = [
+      '<button class="btn grey small" data-adm="progress" data-login="' + esc(u.login) + '">📊 Прогресс</button>'
+    ];
+    if (u.role !== 'admin') {
+      actions.push('<button class="btn grey small" data-adm="tasks" data-login="' + esc(u.login) + '">🎯 Задачи</button>');
+      actions.push('<button class="btn grey small" data-adm="password" data-login="' + esc(u.login) + '">🔑 Пароль</button>');
+      actions.push('<button class="btn grey small" data-adm="toggle" data-login="' + esc(u.login) + '">' + (u.disabled ? '▶️ Включить' : '⏸ Выключить') + '</button>');
+      actions.push('<button class="btn grey small" data-adm="logout" data-login="' + esc(u.login) + '">🚪 Выйти везде</button>');
+      actions.push('<button class="btn red small" data-adm="delete" data-login="' + esc(u.login) + '">🗑 Удалить</button>');
+    }
+    return '<div class="adm-card' + (u.disabled ? ' off' : '') + '">'
+      + '<div class="adm-top"><div>'
+      + '<div class="adm-name">' + esc(u.name || u.login) + (u.role === 'admin' ? ' <span class="adm-tag">админ</span>' : '') + '</div>'
+      + '<div class="adm-login">' + esc(u.login) + (u.disabled ? ' · выключен' : '') + '</div>'
+      + '</div><div class="adm-xp">' + (st.xp || 0) + ' XP</div></div>'
+      + '<div class="adm-stat">сегодня ' + (st.doneToday || 0) + ' из ' + (st.totalToday || 0)
+      + ' · 🔥 ' + (st.streak || 0) + ' · ур. ' + (st.level || 1) + ' · 🪙 ' + (st.coins || 0)
+      + ' · 📱 ' + (u.devices || 0) + '</div>'
+      + '<div class="adm-when">' + (u.seenAt ? 'был(а) ' + fmtWhen(u.seenAt) : 'ещё не входил(а)') + '</div>'
+      + '<div class="adm-actions">' + actions.join('') + '</div>'
+      + '</div>';
+  }).join('') || '<div class="hint">Пока только ваш профиль. Нажмите «＋ Профиль».</div>';
+}
+
+async function adminCall(path, body) {
+  try {
+    return await api(path, body === undefined ? {} : { body });
+  } catch (e) {
+    if (e.status === 401) { handleUnauthorized(); return null; }
+    toast(e.message || 'Не получилось');
+    return null;
+  }
+}
+
+async function openUserProgress(login) {
+  const data = await adminCall('/admin/state?login=' + encodeURIComponent(login));
+  if (!data || !data.state) return;
+  const st = migrate(data.state);
+  const today = nowKey();
+  const total = st.tasks.length || 1;
+  const bars = [];
+  for (let i = 13; i >= 0; i--) {
+    const k = addDays(today, -i);
+    const d = st.days[k] || {};
+    const done = d.done ? Object.keys(d.done).length : 0;
+    const pct = Math.min(100, Math.round((done / total) * 100));
+    bars.push('<div class="adm-day"><div class="adm-day-bar"><div style="height:' + pct + '%"></div></div>'
+      + '<div class="adm-day-n">' + (done || '·') + '</div></div>');
+  }
+  const perTask = st.tasks.map(t => ({
+    t,
+    n: Object.keys(st.days).filter(k => st.days[k] && st.days[k].done && st.days[k].done[t.id]).length
+  }));
+  const totalDone = Object.keys(st.days).reduce((n, k) => n + ((st.days[k].done && Object.keys(st.days[k].done).length) || 0), 0);
+  const bought = st.purchases.slice(0, 8).map(p =>
+    '<div class="edit-row"><div class="e">' + esc(p.emoji) + '</div><div class="t">' + esc(p.title)
+    + '<small>🪙 ' + p.price + ' · ' + fmtWhen(p.at) + '</small></div></div>').join('');
+
+  openModal({
+    title: 'Прогресс · ' + login,
+    sub: 'Обновлено ' + fmtWhen(data.updatedAt),
+    body: '<div class="adm-days">' + bars.join('') + '</div>'
+      + '<div class="hint" style="margin:8px 0 14px;">14 дней · всего отмечено ' + totalDone + ' задач · серия ' + st.bestStreak + '</div>'
+      + '<div style="font-weight:900;margin-bottom:6px;">Задачи</div>'
+      + perTask.map(x => '<div class="edit-row"><div class="e">' + esc(x.t.emoji) + '</div><div class="t">'
+        + esc(x.t.title) + '<small>' + x.n + ' раз' + (x.t.by ? ' · от ' + esc(x.t.by) : '') + '</small></div></div>').join('')
+      + (bought ? '<div style="font-weight:900;margin:12px 0 6px;">Плюшки</div>' + bought : ''),
+    actions: [{ label: 'Закрыть', kind: 'grey' }]
+  });
+}
+
+async function openUserTasks(login) {
+  const data = await adminCall('/admin/state?login=' + encodeURIComponent(login));
+  if (!data || !data.state) return;
+  const tasks = (data.state.tasks || []);
+  openModal({
+    title: 'Задачи · ' + login,
+    sub: 'Новая задача появится у профиля с пометкой «от вас»',
+    body: '<div id="admTaskList">' + (tasks.map(t =>
+      '<div class="edit-row"><div class="e">' + esc(t.emoji) + '</div><div class="t">' + esc(t.title)
+      + '<small>+' + t.xp + ' XP' + (t.by ? ' · от ' + esc(t.by) : '') + '</small></div>'
+      + '<button class="icon-btn" data-admdel="' + esc(t.id) + '" aria-label="Удалить">🗑</button></div>').join('')
+      || '<div class="empty">Пусто</div>') + '</div>'
+      + '<div style="border-top:2px solid var(--line); margin-top:14px; padding-top:12px;">'
+      + '<div class="hint" style="margin-bottom:8px;">Новая задача</div>'
+      + '<div class="row">'
+      + '<input class="field" id="admNewEmoji" placeholder="🙂" maxlength="4" style="max-width:76px; text-align:center;">'
+      + '<input class="field" id="admNewTitle" placeholder="Название" maxlength="40">'
+      + '</div>'
+      + '<input class="field" id="admNewXp" type="number" inputmode="numeric" min="1" max="200" value="15" style="margin-top:8px;" placeholder="XP">'
+      + '<button class="btn blue small" id="admAddTask" style="width:100%; margin-top:10px;">＋ Добавить профилю</button>'
+      + '</div>',
+    actions: [{ label: 'Готово', kind: 'grey' }]
+  });
+
+  const sheet = $('#currentSheet');
+  if (!sheet) return;
+  sheet.addEventListener('click', async e => {
+    const del = e.target.closest('[data-admdel]');
+    if (del) {
+      const r = await adminCall('/admin/task', { login, op: 'delete', task: { id: del.dataset.admdel } });
+      if (r) { closeModal(); setTimeout(() => openUserTasks(login), 260); loadAdmin(true); }
+      return;
+    }
+    if (e.target.closest('#admAddTask')) {
+      const title = ($('#admNewTitle', sheet).value || '').trim();
+      if (!title) { toast('Напишите название'); return; }
+      const task = {
+        emoji: ($('#admNewEmoji', sheet).value || '✅').trim().slice(0, 4) || '✅',
+        title,
+        xp: Number($('#admNewXp', sheet).value) || 15
+      };
+      const r = await adminCall('/admin/task', { login, op: 'add', task });
+      if (r) { closeModal(); setTimeout(() => openUserTasks(login), 260); loadAdmin(true); }
+    }
+  });
+}
+
+function openSetPassword(login) {
+  openModal({
+    title: 'Новый пароль · ' + login,
+    sub: 'Все устройства профиля выйдут из аккаунта',
+    body: '<input class="field" id="admPass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="не короче 6 символов">',
+    actions: [
+      { label: 'Сохранить', kind: 'blue', onClick: sheet => {
+        const pw = ($('#admPass', sheet).value || '').trim();
+        if (pw.length < 6) { toast('Пароль короче 6 символов'); return false; }
+        adminCall('/admin/user', { op: 'password', login, password: pw }).then(r => {
+          if (r) { toast('Пароль обновлён'); loadAdmin(true); }
+        });
+      } },
+      { label: 'Отмена', kind: 'grey' }
+    ]
+  });
+}
+
+function openCreateUser() {
+  openModal({
+    title: 'Новый профиль',
+    sub: 'Логин латиницей, пароль передайте лично',
+    body: '<input class="field" id="newUserLogin" placeholder="логин" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:10px;">'
+      + '<input class="field" id="newUserName" placeholder="имя" maxlength="24" style="margin-bottom:10px;">'
+      + '<input class="field" id="newUserPass" type="text" placeholder="пароль" autocomplete="off" autocapitalize="off" spellcheck="false">',
+    actions: [
+      { label: 'Создать', kind: 'blue', onClick: sheet => {
+        const login = ($('#newUserLogin', sheet).value || '').trim().toLowerCase();
+        const name = ($('#newUserName', sheet).value || '').trim();
+        const password = ($('#newUserPass', sheet).value || '').trim();
+        if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(login)) { toast('Логин: латиница, 3–32 символа'); return false; }
+        if (password.length < 6) { toast('Пароль короче 6 символов'); return false; }
+        adminCall('/admin/user', { op: 'create', login, name, password }).then(r => {
+          if (r) { toast('Профиль ' + login + ' создан'); loadAdmin(true); }
+        });
+      } },
+      { label: 'Отмена', kind: 'grey' }
+    ]
+  });
+}
+
+function confirmAdminAction(login, opts) {
+  openModal({
+    title: opts.title,
+    sub: opts.sub,
+    body: opts.body || '',
+    actions: [
+      { label: opts.ok, kind: opts.kind || 'red', onClick: () => {
+        adminCall('/admin/user', Object.assign({ login }, opts.creds)).then(r => {
+          if (r) { toast(opts.done); loadAdmin(true); }
+        });
+      } },
+      { label: 'Отмена', kind: 'grey' }
+    ]
+  });
+}
+
+const adminEl = $('#screen-admin');
+if (adminEl) {
+  adminEl.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-adm]');
+    if (!btn) return;
+    const login = btn.dataset.login;
+    const user = admin.users.find(u => u.login === login) || { login };
+    buzz(6);
+    if (btn.dataset.adm === 'progress') return openUserProgress(login);
+    if (btn.dataset.adm === 'tasks') return openUserTasks(login);
+    if (btn.dataset.adm === 'password') return openSetPassword(login);
+    if (btn.dataset.adm === 'toggle') {
+      const op = user.disabled ? 'enable' : 'disable';
+      return confirmAdminAction(login, {
+        title: user.disabled ? 'Включить профиль?' : 'Выключить профиль?',
+        sub: user.disabled ? login + ' снова сможет входить' : login + ' не сможет войти, устройства выйдут из аккаунта',
+        ok: user.disabled ? 'Включить' : 'Выключить',
+        kind: user.disabled ? 'blue' : 'red',
+        creds: { op },
+        done: user.disabled ? 'Профиль включён' : 'Профиль выключен'
+      });
+    }
+    if (btn.dataset.adm === 'logout') {
+      return confirmAdminAction(login, {
+        title: 'Выйти на всех устройствах?',
+        sub: 'Пароль останется прежним — нужно будет войти заново',
+        ok: 'Выйти везде', kind: 'blue', creds: { op: 'logout_all' }, done: 'Сеансы закрыты'
+      });
+    }
+    if (btn.dataset.adm === 'delete') {
+      return confirmAdminAction(login, {
+        title: 'Удалить профиль?',
+        sub: 'Прогресс, задачи и подписки ' + login + ' будут стёрты безвозвратно',
+        ok: 'Удалить', kind: 'red', creds: { op: 'delete' }, done: 'Профиль удалён'
+      });
+    }
+  });
+}
+
+/* ---------------------- аккаунт в «Настройках» ---------------------------- */
+function initAccountControls() {
+  const logout = $('#accLogoutBtn');
+  if (logout) logout.addEventListener('click', () => {
+    openModal({
+      title: 'Выйти из профиля?',
+      sub: 'Прогресс останется на сервере, вход — по логину и паролю',
+      actions: [
+        { label: 'Выйти', kind: 'red', onClick: async () => {
+          try { await api('/logout', { method: 'POST' }); } catch (e) { /* сервер мог не ответить */ }
+          clearSession();
+          started = false;
+          showAuth('Вы вышли из профиля');
+        } },
+        { label: 'Остаться', kind: 'grey' }
+      ]
+    });
+  });
+
+  const syncBtn = $('#accSyncBtn');
+  if (syncBtn) syncBtn.addEventListener('click', () => {
+    if (sync.dirty) flushSync();
+    else pullState(true);
+  });
+
+  const passBtn = $('#accPassBtn');
+  if (passBtn) passBtn.addEventListener('click', () => {
+    openModal({
+      title: 'Смена пароля',
+      body: '<input class="field" id="pwCurrent" type="text" placeholder="текущий пароль" style="margin-bottom:10px;" autocomplete="off">'
+        + '<input class="field" id="pwNext" type="text" placeholder="новый пароль" style="margin-bottom:10px;" autocomplete="off">'
+        + '<input class="field" id="pwNext2" type="text" placeholder="новый пароль ещё раз" autocomplete="off">',
+      actions: [
+        { label: 'Сменить', kind: 'blue', onClick: sheet => {
+          const current = $('#pwCurrent', sheet).value || '';
+          const next = $('#pwNext', sheet).value || '';
+          const next2 = $('#pwNext2', sheet).value || '';
+          if (next.length < 6) { toast('Новый пароль короче 6 символов'); return false; }
+          if (next !== next2) { toast('Новые пароли не совпадают'); return false; }
+          api('/password', { body: { current, next } }).then(r => {
+            saveSession(Object.assign({}, session, { token: r.token }));
+            toast('Пароль сменён');
+          }).catch(err => toast(err.message || 'Не получилось'));
+        } },
+        { label: 'Отмена', kind: 'grey' }
+      ]
+    });
+  });
+}
+
+/* -------------------------------- запуск ---------------------------------- */
+function startApp() {
+  if (started) return;
+  started = true;
   applyTheme();
   rolloverCheck();
   renderAll();
-  if (!state.onboarded) startOnboarding();
+  if (!state.onboarded) {
+    if (state.name) { state.onboarded = true; save(); }
+    else startOnboarding();
+  }
   scheduleReminderTimer();
   setInterval(tick, 30000);
+  setInterval(() => pullState(false), 25000);
+  if (isAdmin()) $('#adminTab').style.display = '';
+}
+
+async function boot() {
+  const srv = $('#authServer');
+  if (srv) srv.value = serverBase();
+  if (!session) { showAuth(); return; }
+  try {
+    const me = await api('/me');
+    saveSession({
+      token: session.token,
+      login: me.user.login,
+      name: me.user.name,
+      role: me.user.role,
+      server: session.server || serverBase()
+    });
+    await afterAuth();
+  } catch (e) {
+    if (e.status === 401) { clearSession(); showAuth('Вход истёк — войдите заново'); return; }
+    hideAuth();
+    startApp();
+    sync.error = 'нет сети';
+    renderSyncState();
+    toast('Нет связи с сервером — работаю из сохранённой копии');
+  }
+}
+
+initAccountControls();
+
+/* ---------------------------- обработчики входа --------------------------- */
+$('#authBtn').addEventListener('click', () => {
+  if (authMode === 'register') doRegister(); else doLogin();
+});
+$('#authToggle').addEventListener('click', () => setAuthMode(authMode === 'login' ? 'register' : 'login'));
+$('#authPassword').addEventListener('keydown', e => { if (e.key === 'Enter') $('#authBtn').click(); });
+$('#authLogin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#authPassword').focus(); });
+
+$('#adminAddBtn').addEventListener('click', openCreateUser);
+$('#adminRefreshBtn').addEventListener('click', () => loadAdmin(false));
+
+/* Старт */
+function init() {
+  boot();
 }
 
 init();
@@ -1682,6 +2718,14 @@ window.__tracker = {
   dayKey: dayKey,
   addDays: addDays,
   purchaseReward: purchaseReward,
+  mergeStates: mergeStates,
+  api: api,
+  get session() { return session; },
+  sync: sync,
+  loadAdmin: loadAdmin,
+  get admin() { return admin; },
+  flushSync: flushSync,
+  pullState: pullState,
   ACHIEVEMENTS: ACHIEVEMENTS,
   save: save,
   renderAll: renderAll
