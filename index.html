@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Задачки">
+<meta name="theme-color" content="#58CC02">
+<meta name="format-detection" content="telephone=no">
+<title>Мои задачки</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" href="./icon-180.png">
+<style>
+/* ============ ПЕРЕМЕННЫЕ ТЕМ ============ */
+:root{
+  --green:#58CC02; --green-d:#46A302; --green-l:#D7FFB8;
+  --blue:#1CB0F6;   --blue-d:#1899D6;
+  --yellow:#FFC800; --yellow-d:#E5A800;
+  --purple:#CE82FF; --purple-d:#A568CC;
+  --pink:#FF86D0;   --red:#FF4B4B;  --red-d:#D33131;
+  --bg:#F7F7F7; --card:#FFFFFF; --card2:#F1F3F4; --text:#3C3C3C; --muted:#8A8F96;
+  --line:#E5E5E5; --shadow:#E5E5E5;
+  --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131F24; --card:#1F2C34; --card2:#263640; --text:#F1F7FB; --muted:#8B9BA5;
+    --line:#37464F; --shadow:#0C161A; --green-l:#2B4718;
+  }
+}
+html[data-theme="dark"]{
+  --bg:#131F24; --card:#1F2C34; --card2:#263640; --text:#F1F7FB; --muted:#8B9BA5;
+  --line:#37464F; --shadow:#0C161A; --green-l:#2B4718;
+}
+html[data-theme="light"]{
+  --bg:#F7F7F7; --card:#FFFFFF; --card2:#F1F3F4; --text:#3C3C3C; --muted:#8A8F96;
+  --line:#E5E5E5; --shadow:#E5E5E5; --green-l:#D7FFB8;
+}
+/* ============ БАЗА ============ */
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; background:var(--bg);}
+body{
+  color:var(--text);
+  font-family:-apple-system, system-ui, 'SF Pro Rounded', 'Segoe UI', Roboto, sans-serif;
+  font-size:17px; line-height:1.35;
+  -webkit-font-smoothing:antialiased;
+  touch-action:manipulation;             /* без 300мс задержки и двойного зума */
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior-y:contain;
+  min-height:100vh; min-height:100dvh;
+}
+button{font:inherit; color:inherit; border:0; background:none; cursor:pointer;}
+input,select,textarea{font:inherit; color:var(--text);}
+h1,h2,h3,p{margin:0;}
+/* ============ КАРКАС ============ */
+#app{
+  max-width:560px; margin:0 auto;
+  padding-top:calc(env(safe-area-inset-top) + 10px);
+  padding-left:calc(env(safe-area-inset-left) + 16px);
+  padding-right:calc(env(safe-area-inset-right) + 16px);
+  padding-bottom:calc(env(safe-area-inset-bottom) + 92px);
+}
+.top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px;}
+.hi{font-size:24px; font-weight:800; letter-spacing:-.3px;}
+.sub{font-size:13px; color:var(--muted); margin-top:2px; font-weight:600;}
+.chips{display:flex; gap:8px; flex-shrink:0;}
+.chip{
+  display:flex; align-items:center; gap:4px; padding:7px 11px; border-radius:14px;
+  background:var(--card); border:2px solid var(--line);
+  font-weight:800; font-size:15px; min-height:38px;
+}
+.chip-coin{color:var(--yellow-d);}
+html[data-theme="dark"] .chip-coin, body.dark .chip-coin{color:var(--yellow);}
+.chip-streak{color:#FF7A00;}
+.chip.pulse{animation:pulse .6s ease 2;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.14);}}
+/* прогресс уровня */
+.levelbar{margin-bottom:18px;}
+.lv-top{display:flex; justify-content:space-between; font-size:13px; font-weight:800; color:var(--muted); margin-bottom:6px;}
+.bar{height:14px; border-radius:99px; background:var(--card2); overflow:hidden; position:relative;}
+.bar-fill{height:100%; width:0%; border-radius:99px; background:var(--green);
+  transition:width .5s cubic-bezier(.2,.9,.3,1.2);}
+/* ============ ЭКРАНЫ ============ */
+.screen{display:none; animation:fadein .25s ease;}
+.screen.active{display:block;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+/* ============ МАСКОТ ============ */
+.mascot{
+  display:flex; align-items:center; gap:14px; padding:16px;
+  background:var(--card); border:2px solid var(--line); border-radius:var(--radius);
+  box-shadow:0 4px 0 var(--shadow); margin-bottom:16px;
+}
+.mascot .pet{font-size:44px; line-height:1; transition:transform .3s cubic-bezier(.2,.9,.3,1.6);}
+.mascot.happy .pet{animation:bounce .6s cubic-bezier(.2,.9,.3,1.6);}
+@keyframes bounce{0%{transform:translateY(0) scale(1);}40%{transform:translateY(-10px) scale(1.15);}100%{transform:translateY(0) scale(1);}}
+.mascot .bubble{font-weight:700; font-size:15px; color:var(--text);}
+.mascot .bubble small{display:block; font-weight:600; color:var(--muted); font-size:13px; margin-top:2px;}
+/* ============ КАРТОЧКА ЗАДАЧИ ============ */
+.task{
+  display:flex; align-items:center; gap:12px; width:100%;
+  padding:12px 12px 12px 14px; margin-bottom:10px;
+  background:var(--card); border:2px solid var(--line); border-radius:var(--radius);
+  box-shadow:0 4px 0 var(--shadow); text-align:left;
+  transition:transform .15s ease, background .2s ease, border-color .2s ease, box-shadow .15s ease;
+  min-height:72px;
+}
+.task:active{transform:translateY(2px); box-shadow:0 2px 0 var(--shadow);}
+.task .emoji{
+  font-size:26px; width:46px; height:46px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--card2); border-radius:14px;
+}
+.task .body{flex:1; min-width:0;}
+.task .title{font-weight:800; font-size:16px; letter-spacing:-.2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.task .meta{font-size:13px; font-weight:700; color:var(--muted); margin-top:2px;}
+.task .check{
+  width:48px; height:48px; flex-shrink:0; border-radius:15px;
+  border:2px solid var(--line); background:var(--card2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; color:transparent; font-weight:900;
+  transition:transform .2s cubic-bezier(.2,.9,.3,1.6), background .2s, border-color .2s;
+}
+.task.done{background:var(--green-l); border-color:var(--green);}
+.task.done .check{background:var(--green); border-color:var(--green-d); color:#fff;}
+.task.done .title{color:var(--green-d);}
+html[data-theme="dark"] .task.done .title{color:#9BE86A;}
+.task.done .emoji{filter:saturate(.6);}
+.task.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.6);}
+@keyframes pop{0%{transform:scale(1);}35%{transform:scale(1.06);}70%{transform:scale(.98);}100%{transform:scale(1);}}
+.section-title{font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin:20px 2px 10px;}
+/* ============ КНОПКИ ============ */
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; min-height:52px; padding:12px 18px;
+  border-radius:16px; font-weight:900; font-size:17px; letter-spacing:.3px;
+  background:var(--green); color:#fff; box-shadow:0 4px 0 var(--green-d);
+  transition:transform .12s ease, box-shadow .12s ease; text-align:center;
+}
+.btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--green-d);}
+.btn.blue{background:var(--blue); box-shadow:0 4px 0 var(--blue-d);}
+.btn.yellow{background:var(--yellow); color:#6B5200; box-shadow:0 4px 0 var(--yellow-d);}
+.btn.grey{background:var(--card); color:var(--text); border:2px solid var(--line); box-shadow:0 4px 0 var(--shadow);}
+.btn.red{background:var(--red); box-shadow:0 4px 0 var(--red-d);}
+.btn.small{min-height:44px; font-size:15px; padding:8px 14px; width:auto; border-radius:13px;}
+.btn:disabled{opacity:.45; filter:grayscale(.4);}
+.row{display:flex; gap:10px;}
+.row > *{flex:1;}
+/* ============ КАРТОЧКИ-ПЛИТКИ ============ */
+.card{background:var(--card); border:2px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:0 4px 0 var(--shadow);}
+.tiles{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.tile{background:var(--card); border:2px solid var(--line); border-radius:18px; padding:14px; box-shadow:0 4px 0 var(--shadow);}
+.tile .v{font-size:24px; font-weight:900; letter-spacing:-.5px;}
+.tile .k{font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:2px;}
+/* ============ НЕДЕЛЬНЫЙ ГРАФИК ============ */
+.week{display:flex; align-items:flex-end; gap:8px; height:130px; margin-top:6px;}
+.week .col{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;}
+.week .stem{width:100%; border-radius:10px 10px 6px 6px; background:var(--card2); position:relative; overflow:hidden; min-height:8px;
+  transition:height .45s cubic-bezier(.2,.9,.3,1.2);}
+.week .stem i{position:absolute; left:0; right:0; bottom:0; background:var(--green); border-radius:10px 10px 6px 6px; display:block;}
+.week .lbl{font-size:11px; font-weight:800; color:var(--muted);}
+.week .col.today .lbl{color:var(--green);}
+.week .col.today .stem{outline:2px solid var(--green); outline-offset:1px;}
+/* ============ АЧИВКИ ============ */
+.ach-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+.ach{
+  background:var(--card); border:2px solid var(--line); border-radius:18px; padding:12px 8px;
+  text-align:center; box-shadow:0 4px 0 var(--shadow);
+}
+.ach .e{font-size:28px; line-height:1.1;}
+.ach .t{font-size:11px; font-weight:800; margin-top:6px; line-height:1.2;}
+.ach .d{font-size:10px; font-weight:600; color:var(--muted); margin-top:3px; line-height:1.2;}
+.ach.locked{opacity:.45; filter:grayscale(1);}
+.ach.locked .e{filter:grayscale(1);}
+.ach.unlocked{border-color:var(--yellow); background:linear-gradient(180deg, rgba(255,200,0,.16), transparent 70%);}
+/* ============ МАГАЗИН ============ */
+.reward{display:flex; align-items:center; gap:12px; padding:12px; background:var(--card);
+  border:2px solid var(--line); border-radius:18px; box-shadow:0 4px 0 var(--shadow); margin-bottom:10px;}
+.reward .e{font-size:28px; width:46px; height:46px; display:flex; align-items:center; justify-content:center; background:var(--card2); border-radius:14px; flex-shrink:0;}
+.reward .t{font-weight:800; font-size:15px;}
+.reward .p{font-size:13px; font-weight:800; color:var(--yellow-d);}
+html[data-theme="dark"] .reward .p{color:var(--yellow);}
+.reward .buy{min-width:66px; min-height:44px; border-radius:13px; background:var(--yellow); color:#6B5200;
+  font-weight:900; box-shadow:0 4px 0 var(--yellow-d); padding:0 14px; font-size:15px;}
+.reward .buy:active{transform:translateY(2px); box-shadow:0 2px 0 var(--yellow-d);}
+.reward .buy[disabled]{background:var(--card2); color:var(--muted); box-shadow:0 4px 0 var(--shadow); opacity:1;}
+/* ============ НАСТРОЙКИ ============ */
+.set-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:2px solid var(--line); min-height:56px;}
+.set-row:last-child{border-bottom:0;}
+.set-row .lbl{font-weight:700; font-size:15px;}
+.set-row .lbl small{display:block; color:var(--muted); font-weight:600; font-size:12px; margin-top:2px;}
+.switch{width:56px; height:32px; border-radius:99px; background:var(--card2); border:2px solid var(--line); position:relative; flex-shrink:0; transition:background .2s;}
+.switch::after{content:''; position:absolute; top:2px; left:2px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s cubic-bezier(.2,.9,.3,1.4);}
+.switch.on{background:var(--green); border-color:var(--green-d);}
+.switch.on::after{transform:translateX(24px);}
+.field{width:100%; min-height:50px; padding:12px 14px; border-radius:14px; border:2px solid var(--line);
+  background:var(--card2); font-weight:700; font-size:16px;}
+.field:focus{outline:none; border-color:var(--blue);}
+.time-field{width:120px; text-align:center;}
+.seg{display:flex; background:var(--card2); border-radius:13px; padding:3px; gap:3px;}
+.seg button{flex:1; min-height:40px; border-radius:10px; font-weight:800; font-size:13px; color:var(--muted);}
+.seg button.on{background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.15);}
+.edit-row{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:2px solid var(--line);}
+.edit-row .e{font-size:22px; width:36px; text-align:center; flex-shrink:0;}
+.edit-row .t{flex:1; font-weight:700; font-size:15px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.edit-row .t small{display:block; color:var(--muted); font-weight:600; font-size:12px;}
+.icon-btn{width:44px; height:44px; border-radius:12px; background:var(--card2); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;}
+.hint{font-size:13px; color:var(--muted); font-weight:600; line-height:1.4;}
+/* ============ ТАБЫ ============ */
+.tabs{
+  position:fixed; left:0; right:0; bottom:0; z-index:30;
+  display:flex; justify-content:space-around; align-items:stretch;
+  background:var(--card); border-top:2px solid var(--line);
+  padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);
+  max-width:560px; margin:0 auto;
+}
+.tab{
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-height:52px; border-radius:14px; font-size:11px; font-weight:800; color:var(--muted);
+  transition:color .2s, background .2s;
+}
+.tab .ico{font-size:21px; line-height:1; filter:grayscale(1) opacity(.6); transition:filter .2s, transform .2s;}
+.tab.active{color:var(--green-d); background:var(--card2);}
+.tab.active .ico{filter:none; transform:translateY(-1px);}
+html[data-theme="dark"] .tab.active{color:#9BE86A;}
+/* ============ МОДАЛКИ ============ */
+#modalRoot{position:fixed; inset:0; z-index:60; pointer-events:none;}
+.modal-back{position:absolute; inset:0; background:rgba(0,0,0,.45); opacity:0; transition:opacity .2s; pointer-events:none;}
+.modal-back.show{opacity:1; pointer-events:auto;}
+.sheet{
+  position:absolute; left:0; right:0; bottom:0; max-width:560px; margin:0 auto;
+  background:var(--card); border-radius:26px 26px 0 0;
+  padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);
+  transform:translateY(102%); transition:transform .32s cubic-bezier(.2,.9,.3,1.05);
+  max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch; pointer-events:auto;
+}
+.sheet.show{transform:none;}
+.sheet h2{font-size:21px; font-weight:900; margin-bottom:6px; letter-spacing:-.3px;}
+.sheet .sub{font-size:14px; color:var(--muted); font-weight:600; margin-bottom:16px;}
+.sheet .actions{display:flex; flex-direction:column; gap:10px; margin-top:18px;}
+.sheet .close{position:absolute; top:12px; right:12px; width:44px; height:44px; border-radius:50%; background:var(--card2); font-size:18px; font-weight:900; color:var(--muted); display:flex; align-items:center; justify-content:center;}
+.json-area{width:100%; height:150px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;
+  border-radius:14px; border:2px solid var(--line); background:var(--card2); padding:12px; resize:vertical;}
+/* ============ ТОСТ ============ */
+#toast{
+  position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 80px); transform:translate(-50%, 20px);
+  background:#2E3B42; color:#fff; font-weight:800; font-size:14px; padding:12px 18px; border-radius:14px;
+  z-index:70; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; max-width:90vw; text-align:center;
+}
+#toast.show{opacity:1; transform:translate(-50%,0);}
+/* ============ КОНФЕТТИ ============ */
+#confetti{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:80; display:none;}
+/* ============ ПРОЧЕЕ ============ */
+.empty{text-align:center; color:var(--muted); font-weight:700; padding:26px 10px;}
+.big-emoji{font-size:56px; text-align:center; line-height:1.1;}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div>
+      <div class="hi" id="greeting">Привет! 👋</div>
+      <div class="sub" id="dateLabel">—</div>
+    </div>
+    <div class="chips">
+      <div class="chip chip-coin" id="coinChip">🪙 <span id="coins">0</span></div>
+      <div class="chip chip-streak" id="streakChip">🔥 <span id="streak">0</span></div>
+    </div>
+  </header>
+
+  <div class="levelbar">
+    <div class="lv-top"><span id="levelLabel">Уровень 1</span><span id="xpLabel">0 / 100 XP</span></div>
+    <div class="bar"><div class="bar-fill" id="xpFill"></div></div>
+  </div>
+
+  <main>
+    <!-- ================= СЕГОДНЯ ================= -->
+    <section class="screen active" id="screen-today">
+      <div class="mascot" id="mascot">
+        <div class="pet" id="mascotEmoji">🐣</div>
+        <div class="bubble" id="mascotText">Привет!<small>Начнём с одной задачи?</small></div>
+      </div>
+      <div class="section-title"><span id="todayCounter">Задачи на сегодня</span></div>
+      <div id="taskList"></div>
+      <div id="todayDoneNote"></div>
+    </section>
+
+    <!-- ================= ПРОГРЕСС ================= -->
+    <section class="screen" id="screen-progress">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+          <div style="font-weight:900; font-size:17px;">Эта неделя</div>
+          <div class="hint" id="weekSum">0 задач</div>
+        </div>
+        <div class="week" id="weekChart"></div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><div class="v" id="statLevel">1</div><div class="k">Уровень</div></div>
+        <div class="tile"><div class="v" id="statStreak">0</div><div class="k">Серия дней</div></div>
+        <div class="tile"><div class="v" id="statTotal">0</div><div class="k">Всего задач</div></div>
+        <div class="tile"><div class="v" id="statBest">0</div><div class="k">Лучшая серия</div></div>
+        <div class="tile"><div class="v" id="statPerfect">0</div><div class="k">Идеальных дней</div></div>
+        <div class="tile"><div class="v" id="statCoins">0</div><div class="k">Монет всего</div></div>
+      </div>
+
+      <div class="section-title">Достижения <span id="achCount" style="text-transform:none; letter-spacing:0;"></span></div>
+      <div class="hint" id="freezeInfo" style="margin-top:12px;"></div>
+
+      <div class="ach-grid" id="achGrid"></div>
+    </section>
+
+    <!-- ================= МАГАЗИН ================= -->
+    <section class="screen" id="screen-shop">
+      <div class="card" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+        <div>
+          <div style="font-weight:900; font-size:17px;">Твой кошелёк</div>
+          <div class="hint">Монетки капают за задачи и серию</div>
+        </div>
+        <div style="font-size:26px; font-weight:900; color:var(--yellow-d);">🪙 <span id="shopCoins">0</span></div>
+      </div>
+      <div class="section-title">Плюшки</div>
+      <div id="rewardList"></div>
+      <div class="section-title">Куплено</div>
+      <div id="purchaseList"></div>
+    </section>
+
+    <!-- ================= НАСТРОЙКИ ================= -->
+    <section class="screen" id="screen-settings">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="set-row">
+          <div class="lbl">Твоё имя</div>
+          <input class="field" id="nameField" style="max-width:190px;" maxlength="24" placeholder="Как тебя зовут?">
+        </div>
+        <div class="set-row">
+          <div class="lbl">Тема<small>авто — как в системе</small></div>
+          <div class="seg" id="themeSeg" style="max-width:190px;">
+            <button data-theme-set="auto">Авто</button>
+            <button data-theme-set="light">Светлая</button>
+            <button data-theme-set="dark">Тёмная</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="lbl">Звук<small>короткий «блип»</small></div>
+          <button class="switch on" id="soundSwitch" aria-label="Звук"></button>
+        </div>
+        <div class="set-row">
+          <div class="lbl">Вибрация<small>если телефон поддерживает</small></div>
+          <button class="switch on" id="hapticsSwitch" aria-label="Вибрация"></button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-weight:900; font-size:17px; margin-bottom:4px;">Напоминания</div>
+        <div class="hint" id="permState">—</div>
+        <div id="reminderList" style="margin-top:8px;"></div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn blue small" id="enableNotifBtn" style="width:100%;">Разрешить уведомления</button>
+          <button class="btn grey small" id="testNotifBtn" style="width:100%;">Проверить</button>
+        </div>
+        <div class="hint" style="margin-top:12px;">
+          Честно: на iOS напоминание срабатывает, только пока приложение открыто (или сразу при возврате в него).
+          Фоновые push требуют сервера — место для них в коде помечено, локальная часть работает.
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <div style="font-weight:900; font-size:17px;">Задачи</div>
+          <button class="btn grey small" id="addTaskBtn">＋ Добавить</button>
+        </div>
+        <div id="taskEditor"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <div style="font-weight:900; font-size:17px;">Награды</div>
+          <button class="btn grey small" id="addRewardBtn">＋ Добавить</button>
+        </div>
+        <div id="rewardEditor"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-weight:900; font-size:17px; margin-bottom:10px;">Данные</div>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn grey small" id="exportBtn" style="width:100%;">⬇️ Экспорт JSON</button>
+          <button class="btn grey small" id="importBtn" style="width:100%;">⬆️ Импорт JSON</button>
+        </div>
+        <button class="btn red small" id="resetBtn" style="width:100%;">Сбросить прогресс</button>
+        <div class="hint" style="margin-top:10px;">Экспорт сохраняет копию прогресса: если iOS очистит данные сайта, прогресс можно вернуть.</div>
+      </div>
+
+      <div class="hint" style="text-align:center; padding:4px 10px 0;">
+        Сделано с любовью 💚<br><span id="buildInfo"></span>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="today"><span class="ico">✅</span>Сегодня</button>
+    <button class="tab" data-tab="progress"><span class="ico">📊</span>Прогресс</button>
+    <button class="tab" data-tab="shop"><span class="ico">🎁</span>Плюшки</button>
+    <button class="tab" data-tab="settings"><span class="ico">⚙️</span>Настройки</button>
+  </nav>
+</div>
+
+<div id="modalRoot"><div class="modal-back" id="modalBack"></div></div>
+<canvas id="confetti"></canvas>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =============================================================================
+   Трекер ежедневных задач — офлайн-PWA без внешних зависимостей.
+   Структура: утилиты → состояние → логика → рендер → UI → напоминания → старт.
+   ============================================================================= */
+
+/* ------------------------------- УТИЛИТЫ ---------------------------------- */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+const pad2 = n => String(n).padStart(2, '0');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+// Ключ дня в локальном времени: '2026-12-28'
+function dayKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function parseDay(k) { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(k, n) { const d = parseDay(k); d.setDate(d.getDate() + n); return dayKey(d); }
+function nowKey() { return dayKey(new Date()); }
+// Ключ недели (понедельник этой недели) — для «1 заморозка в неделю»
+function weekKey(k) { const d = parseDay(k); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return dayKey(d); }
+function diffDays(a, b) { return Math.round((parseDay(b) - parseDay(a)) / 86400000); }
+
+const WEEKDAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+function humanDate(d) {
+  const full = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+  return full[(d.getDay() + 6) % 7] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+}
+
+/* ------------------------------ СОСТОЯНИЕ --------------------------------- */
+const LS_KEY = 'wifeTracker.v1';
+const BUILD = '28.12.2026';
+
+const DEFAULT_TASKS = [
+  { id: 'clean', emoji: '🧹', title: 'Уборка',          xp: 20 },
+  { id: 'cook',  emoji: '🍳', title: 'Готовка',         xp: 20 },
+  { id: 'sport', emoji: '🏃', title: 'Спорт',           xp: 25 },
+  { id: 'read',  emoji: '📚', title: 'Чтение 20 мин',   xp: 15 },
+  { id: 'water', emoji: '💧', title: '8 стаканов воды', xp: 10 },
+  { id: 'care',  emoji: '🧴', title: 'Уход за собой',   xp: 15 },
+  { id: 'bed',   emoji: '🛏', title: 'Заправить кровать', xp: 10 }
+];
+const DEFAULT_REWARDS = [
+  { id: 'massage', emoji: '💆', title: 'Массаж спины',       price: 150 },
+  { id: 'nochefs', emoji: '🍽', title: 'Вечер без готовки',  price: 120 },
+  { id: 'cinema',  emoji: '🎬', title: 'Поход в кино',       price: 200 },
+  { id: 'choco',   emoji: '🍫', title: 'Шоколадка',          price: 40 },
+  { id: 'bath',    emoji: '🛁', title: 'Ванна с пеной',      price: 60 },
+  { id: 'sleepin', emoji: '😴', title: 'Поспать подольше',   price: 100 }
+];
+const DEFAULT_REMINDERS = [
+  { id: 'morning', title: 'Утренние задачи', time: '09:00', enabled: false },
+  { id: 'evening', title: 'Вечерний чек-ин', time: '20:00', enabled: false }
+];
+
+function defaultState() {
+  return {
+    version: 1,
+    name: '',
+    onboarded: false,
+    createdDay: nowKey(),
+    xp: 0,
+    coins: 0,
+    bestStreak: 0,
+    days: {},            // 'YYYY-MM-DD' → { done:{taskId:ts}, awards:{taskId:{xp,coins}}, xp, coins, perfect }
+    frozen: {},          // 'YYYY-MM-DD' → true (день спасён заморозкой)
+    achievements: {},    // id → ISO дата открытия
+    purchases: [],       // { id, rewardId, title, emoji, price, at }
+    tasks: DEFAULT_TASKS.map(t => Object.assign({}, t)),
+    rewards: DEFAULT_REWARDS.map(r => Object.assign({}, r)),
+    settings: {
+      theme: 'auto',
+      sound: true,
+      haptics: true,
+      reminders: DEFAULT_REMINDERS.map(r => Object.assign({}, r))
+    },
+    lastRolloverDay: null,
+    reminderLog: {}      // 'id@YYYY-MM-DD' → ts отправки
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return defaultState();
+    return migrate(JSON.parse(raw));
+  } catch (e) {
+    console.warn('Не удалось прочитать сохранение', e);
+    return defaultState();
+  }
+}
+
+// Приводим сохранение к актуальной схеме: недостающее добавляем, лишнее не ломает
+function migrate(s) {
+  const base = defaultState();
+  const out = Object.assign(base, s || {});
+  out.settings = Object.assign(base.settings, (s && s.settings) || {});
+  if (!Array.isArray(out.tasks) || out.tasks.length === 0) out.tasks = base.tasks;
+  if (!Array.isArray(out.rewards)) out.rewards = base.rewards;
+  if (!Array.isArray(out.settings.reminders) || out.settings.reminders.length === 0) {
+    out.settings.reminders = base.settings.reminders;
+  }
+  if (!out.days || typeof out.days !== 'object') out.days = {};
+  if (!out.frozen || typeof out.frozen !== 'object') out.frozen = {};
+  if (!out.achievements || typeof out.achievements !== 'object') out.achievements = {};
+  if (!Array.isArray(out.purchases)) out.purchases = [];
+  if (!out.reminderLog || typeof out.reminderLog !== 'object') out.reminderLog = {};
+  out.tasks.forEach(t => { if (!t.id) t.id = uid(); t.xp = Math.max(1, Number(t.xp) || 10); });
+  out.rewards.forEach(r => { if (!r.id) r.id = uid(); r.price = Math.max(1, Number(r.price) || 10); });
+  return out;
+}
+
+let state = loadState();
+
+function save() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch (e) {
+    toast('Не получилось сохранить — возможно, хранилище переполнено');
+  }
+}
+
+/* -------------------------------- ЛОГИКА ---------------------------------- */
+// Уровни: 1→2 нужно 100 XP, дальше +75 за уровень
+function levelInfo(xp) {
+  let level = 1, inLevel = Math.max(0, Math.floor(xp || 0)), need = 100;
+  while (inLevel >= need && level < 500) { inLevel -= need; level++; need = 100 + (level - 1) * 75; }
+  return { level: level, inLevel: inLevel, need: need, pct: Math.min(100, (inLevel / need) * 100) };
+}
+
+function dayOf(k) {
+  if (!state.days[k]) state.days[k] = { done: {}, awards: {}, xp: 0, coins: 0, perfect: false };
+  const d = state.days[k];
+  if (!d.done) d.done = {};
+  if (!d.awards) d.awards = {};
+  return d;
+}
+function dayDoneCount(k) { const d = state.days[k]; return d && d.done ? Object.keys(d.done).length : 0; }
+function isDone(k, id) { const d = state.days[k]; return !!(d && d.done && d.done[id]); }
+
+// День «в серии», если что-то выполнено или день спасён заморозкой
+function dayCounts(k) { return dayDoneCount(k) > 0 || !!state.frozen[k]; }
+
+// Серия: считаем назад от сегодня (если сегодня ещё пусто — от вчера)
+function computeStreak(now) {
+  const today = dayKey(now || new Date());
+  let cur = dayCounts(today) ? today : addDays(today, -1);
+  let n = 0;
+  for (let i = 0; i < 400; i++) {
+    if (!dayCounts(cur)) break;
+    n++;
+    cur = addDays(cur, -1);
+  }
+  return n;
+}
+
+// Переход через полночь: дни без активности с предыдущей серией пытаемся спасти заморозкой (1 в неделю)
+function rolloverCheck(now) {
+  const today = dayKey(now || new Date());
+  if (!state.lastRolloverDay) { state.lastRolloverDay = today; save(); return; }
+  if (state.lastRolloverDay === today) return;
+  let d = addDays(state.lastRolloverDay, 1);
+  let guard = 0;
+  while (d < today && guard++ < 400) {
+    const prev = addDays(d, -1);
+    const missed = !dayCounts(d);
+    if (missed && dayCounts(prev)) {
+      const wk = weekKey(d);
+      const usedInWeek = Object.keys(state.frozen).filter(k => weekKey(k) === wk).length;
+      if (usedInWeek < 1) state.frozen[d] = true;
+    }
+    d = addDays(d, 1);
+  }
+  state.lastRolloverDay = today;
+  const st = computeStreak(now || new Date());
+  if (st > state.bestStreak) state.bestStreak = st;
+  save();
+}
+
+// Заморозка, доступная на этой неделе
+function freezeLeft() {
+  const wk = weekKey(nowKey());
+  const used = Object.keys(state.frozen).filter(k => weekKey(k) === wk).length;
+  return Math.max(0, 1 - used);
+}
+
+function totalDone() {
+  return Object.keys(state.days).reduce((s, k) => s + dayDoneCount(k), 0);
+}
+function taskDoneCount(taskId) {
+  return Object.keys(state.days).reduce((s, k) => s + (isDone(k, taskId) ? 1 : 0), 0);
+}
+function perfectDays() {
+  return Object.keys(state.days).filter(k => state.days[k] && state.days[k].perfect).length;
+}
+function coinsEarned() {
+  return Object.keys(state.days).reduce((s, k) => s + (state.days[k].coins || 0), 0);
+}
+function hasCompletionHour(pred) {
+  return Object.keys(state.days).some(k => {
+    const d = state.days[k];
+    return d && d.done && Object.keys(d.done).some(id => pred(new Date(d.done[id]).getHours()));
+  });
+}
+
+/* Достижения: проверяются после каждого действия, открытые не отзываются */
+const ACHIEVEMENTS = [
+  { id: 'first_step', emoji: '🌟', title: 'Первый шаг',        desc: 'Выполни первую задачу',        check: () => totalDone() >= 1 },
+  { id: 'streak7',    emoji: '🔥', title: '7 дней подряд',     desc: 'Неделя без пропусков',         check: () => computeStreak() >= 7 },
+  { id: 'streak30',   emoji: '🏆', title: '30 дней подряд',    desc: 'Месяц дисциплины',             check: () => computeStreak() >= 30 },
+  { id: 'clean10',    emoji: '🧼', title: 'Мастер чистоты',    desc: '10 уборок',                    check: () => taskDoneCount('clean') >= 10 },
+  { id: 'cook10',     emoji: '👩‍🍳', title: 'Шеф-повар',       desc: '10 готовок',                   check: () => taskDoneCount('cook') >= 10 },
+  { id: 'early',      emoji: '🌅', title: 'Ранняя пташка',     desc: 'Задача выполнена до 09:00',    check: () => hasCompletionHour(h => h < 9) },
+  { id: 'night',      emoji: '🦉', title: 'Ночная сова',       desc: 'Задача выполнена после 23:00', check: () => hasCompletionHour(h => h >= 23) },
+  { id: 'xp100',      emoji: '💯', title: '100 XP',            desc: 'Набери 100 XP',                check: () => state.xp >= 100 },
+  { id: 'xp1000',     emoji: '🚀', title: '1000 XP',           desc: 'Набери 1000 XP',               check: () => state.xp >= 1000 },
+  { id: 'perfect',    emoji: '✨', title: 'Идеальный день',    desc: 'Выполни все задачи дня',       check: () => perfectDays() >= 1 },
+  { id: 'perfect10',  emoji: '👑', title: 'Всё под контролем', desc: '10 идеальных дней',            check: () => perfectDays() >= 10 },
+  { id: 'shop1',      emoji: '🎁', title: 'Первая плюшка',     desc: 'Купи награду в магазине',      check: () => state.purchases.length >= 1 },
+  { id: 'coins300',   emoji: '🪙', title: 'Копилочка',         desc: 'Заработай 300 монет',          check: () => coinsEarned() >= 300 }
+];
+
+function checkAchievements() {
+  const fresh = [];
+  ACHIEVEMENTS.forEach(a => {
+    if (state.achievements[a.id]) return;
+    let ok = false;
+    try { ok = !!a.check(); } catch (e) { ok = false; }
+    if (ok) { state.achievements[a.id] = new Date().toISOString(); fresh.push(a); }
+  });
+  if (fresh.length) save();
+  return fresh;
+}
+
+// Выполнить задачу. Возвращает объект для анимаций/модалок.
+function completeTask(id, now) {
+  now = now || new Date();
+  const k = dayKey(now);
+  const d = dayOf(k);
+  if (d.done[id]) return null;
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return null;
+
+  const firstOfDay = Object.keys(d.done).length === 0;
+  const award = { xp: task.xp, coins: Math.max(2, Math.round(task.xp / 2)) };
+
+  d.done[id] = now.getTime();
+
+  // Бонусы первого тапа дня: за вход в день и за серию
+  if (firstOfDay) {
+    const st = computeStreak(now);
+    award.coins += 5 + Math.min(st, 10) * 2;
+  }
+
+  // Идеальный день — все задачи выполнены
+  let perfectNow = false;
+  if (!d.perfect && state.tasks.length > 0 && state.tasks.every(t => d.done[t.id])) {
+    d.perfect = true;
+    perfectNow = true;
+    award.xp += 25;
+    award.coins += 20;
+  }
+
+  d.awards[id] = award;
+  d.xp = (d.xp || 0) + award.xp;
+  d.coins = (d.coins || 0) + award.coins;
+
+  const lvlBefore = levelInfo(state.xp).level;
+  state.xp += award.xp;
+  state.coins += award.coins;
+
+  const st = computeStreak(now);
+  if (st > state.bestStreak) state.bestStreak = st;
+
+  save();
+
+  return {
+    xp: award.xp,
+    coins: award.coins,
+    perfect: perfectNow,
+    streak: st,
+    levelUp: levelInfo(state.xp).level > lvlBefore,
+    level: levelInfo(state.xp).level,
+    achievements: checkAchievements()
+  };
+}
+
+// Снять отметку (случайный тап): откатываем ровно те XP и монеты, что были начислены
+function uncompleteTask(id, now) {
+  now = now || new Date();
+  const k = dayKey(now);
+  const d = state.days[k];
+  if (!d || !d.done || !d.done[id]) return false;
+  const a = d.awards[id] || { xp: 0, coins: 0 };
+  delete d.done[id];
+  delete d.awards[id];
+  d.xp = Math.max(0, (d.xp || 0) - a.xp);
+  d.coins = Math.max(0, (d.coins || 0) - a.coins);
+  state.xp = Math.max(0, state.xp - a.xp);
+  state.coins = Math.max(0, state.coins - a.coins);
+  if (d.perfect && !state.tasks.every(t => d.done[t.id])) d.perfect = false;
+  save();
+  return true;
+}
+
+function purchaseReward(rewardId) {
+  const r = state.rewards.find(x => x.id === rewardId);
+  if (!r || state.coins < r.price) return false;
+  state.coins -= r.price;
+  state.purchases.unshift({ id: uid(), rewardId: r.id, title: r.title, emoji: r.emoji, price: r.price, at: new Date().toISOString() });
+  save();
+  return true;
+}
+
+/* -------------------------------- РЕНДЕР ---------------------------------- */
+let lastStreakShown = null;
+
+function applyTheme() {
+  const t = state.settings.theme;
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  else document.documentElement.removeAttribute('data-theme');
+  const dark = t === 'dark' || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? '#131F24' : '#58CC02');
+}
+
+function renderHeader() {
+  const now = new Date();
+  const hour = now.getHours();
+  const hello = hour < 5 ? 'Доброй ночи' : hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
+  $('#greeting').textContent = (state.name ? hello + ', ' + state.name : 'Привет!') + ' 👋';
+  $('#dateLabel').textContent = humanDate(now);
+
+  const st = computeStreak(now);
+  $('#coins').textContent = state.coins;
+  $('#streak').textContent = st;
+  if (lastStreakShown !== null && st > lastStreakShown) {
+    const chip = $('#streakChip');
+    chip.classList.remove('pulse');
+    void chip.offsetWidth;
+    chip.classList.add('pulse');
+  }
+  lastStreakShown = st;
+
+  const lv = levelInfo(state.xp);
+  $('#levelLabel').textContent = 'Уровень ' + lv.level;
+  $('#xpLabel').textContent = lv.inLevel + ' / ' + lv.need + ' XP';
+  $('#xpFill').style.width = lv.pct + '%';
+}
+
+function mascotState() {
+  const done = dayDoneCount(nowKey());
+  const total = state.tasks.length;
+  const hour = new Date().getHours();
+  if (total > 0 && done >= total) return { e: '🎉', t: 'Ты супер!', s: 'Все задачи на сегодня выполнены' };
+  if (done > 0) return { e: '😻', t: 'Умница!', s: 'Осталось ' + (total - done) + ' — и день идеальный' };
+  // вчера пусто и без заморозки, а раньше активность была — серия прервалась
+  const y = addDays(nowKey(), -1);
+  const hadBefore = Object.keys(state.days).some(k => k < nowKey() && dayDoneCount(k) > 0);
+  if (hadBefore && !dayCounts(y)) return { e: '😿', t: 'Серия прервалась', s: 'Ничего страшного — начнём заново?' };
+  if (hour >= 21) return { e: '😿', t: 'День заканчивается', s: 'Успеешь одну задачку?' };
+  if (hour >= 12) return { e: '🙂', t: 'Как дела?', s: 'Одна задача — и день стал лучше' };
+  return { e: '🐣', t: 'Доброе утро!', s: 'Начнём с одной задачи?' };
+}
+
+function renderToday() {
+  const k = nowKey();
+  const list = $('#taskList');
+  const total = state.tasks.length;
+  const done = dayDoneCount(k);
+  $('#todayCounter').textContent = total ? 'Задачи на сегодня · ' + done + ' из ' + total : 'Задачи на сегодня';
+
+  if (!total) {
+    list.innerHTML = '<div class="empty">Пока нет задач.<br>Добавь их в настройках ⚙️</div>';
+  } else {
+    list.innerHTML = state.tasks.map(t => {
+      const on = isDone(k, t.id);
+      return '<button class="task' + (on ? ' done' : '') + '" data-task="' + esc(t.id) + '" aria-pressed="' + on + '">'
+        + '<span class="emoji">' + esc(t.emoji) + '</span>'
+        + '<span class="body"><span class="title">' + esc(t.title) + '</span>'
+        + '<span class="meta">' + (on ? 'Выполнено · +' + (((state.days[k].awards || {})[t.id] || {}).xp || t.xp) + ' XP' : '+' + t.xp + ' XP') + '</span></span>'
+        + '<span class="check">✓</span>'
+        + '</button>';
+    }).join('');
+  }
+
+  const note = $('#todayDoneNote');
+  if (total && done >= total) {
+    note.innerHTML = '<div class="card" style="margin-top:14px; text-align:center; border-color:var(--yellow);">'
+      + '<div style="font-size:30px;">🏅</div><div style="font-weight:900; margin-top:6px;">Идеальный день!</div>'
+      + '<div class="hint" style="margin-top:4px;">+25 XP и +20 🪙 бонусом</div></div>';
+  } else {
+    note.innerHTML = '';
+  }
+
+  const m = mascotState();
+  $('#mascotEmoji').textContent = m.e;
+  $('#mascotText').innerHTML = esc(m.t) + '<small>' + esc(m.s) + '</small>';
+}
+
+function renderProgress() {
+  const today = nowKey();
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(addDays(today, -i));
+  const maxTasks = Math.max(1, state.tasks.length);
+  const maxDone = Math.max(1, ...days.map(k => dayDoneCount(k)));
+  const chart = $('#weekChart');
+  chart.innerHTML = days.map(k => {
+    const n = dayDoneCount(k);
+    const h = Math.round(n / maxDone * 96);
+    const d = parseDay(k);
+    return '<div class="col' + (k === today ? ' today' : '') + '">'
+      + '<div class="lbl">' + (n || '') + '</div>'
+      + '<div class="stem" style="height:96px;"><i style="height:' + (n ? Math.max(8, h) : 0) + '%;' + (state.days[k] && state.days[k].perfect ? 'background:var(--yellow);' : '') + '"></i></div>'
+      + '<div class="lbl">' + WEEKDAYS[d.getDay()] + '</div>'
+      + '</div>';
+  }).join('');
+
+  const weekSum = days.reduce((s, k) => s + dayDoneCount(k), 0);
+  $('#weekSum').textContent = weekSum + ' ' + plural(weekSum, 'задача', 'задачи', 'задач');
+
+  const lv = levelInfo(state.xp);
+  $('#statLevel').textContent = lv.level;
+  $('#statStreak').textContent = computeStreak();
+  $('#statTotal').textContent = totalDone();
+  $('#statBest').textContent = state.bestStreak;
+  $('#statPerfect').textContent = perfectDays();
+  $('#statCoins').textContent = coinsEarned();
+
+  const fl = freezeLeft();
+  $('#freezeInfo').textContent = fl > 0
+    ? '❄️ Заморозка на этой неделе доступна: один пропуск не сожжёт серию'
+    : '❄️ Заморозка на этой неделе уже использована';
+
+  const unlocked = ACHIEVEMENTS.filter(a => state.achievements[a.id]).length;
+  $('#achCount').textContent = ' · ' + unlocked + ' из ' + ACHIEVEMENTS.length;
+  $('#achGrid').innerHTML = ACHIEVEMENTS.map(a => {
+    const on = !!state.achievements[a.id];
+    return '<div class="ach ' + (on ? 'unlocked' : 'locked') + '">'
+      + '<div class="e">' + (on ? a.emoji : '🔒') + '</div>'
+      + '<div class="t">' + esc(a.title) + '</div>'
+      + '<div class="d">' + esc(a.desc) + '</div>'
+      + '</div>';
+  }).join('');
+}
+
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+
+function renderShop() {
+  $('#shopCoins').textContent = state.coins;
+  $('#rewardList').innerHTML = state.rewards.length ? state.rewards.map(r => {
+    const can = state.coins >= r.price;
+    return '<div class="reward">'
+      + '<div class="e">' + esc(r.emoji) + '</div>'
+      + '<div style="flex:1; min-width:0;"><div class="t">' + esc(r.title) + '</div><div class="p">🪙 ' + r.price + '</div></div>'
+      + '<button class="buy" data-buy="' + esc(r.id) + '" ' + (can ? '' : 'disabled') + '>' + (can ? 'Купить' : 'Мало') + '</button>'
+      + '</div>';
+  }).join('') : '<div class="empty">Наград пока нет — добавь в настройках</div>';
+
+  $('#purchaseList').innerHTML = state.purchases.length
+    ? state.purchases.slice(0, 12).map(p => {
+      const d = new Date(p.at);
+      return '<div class="edit-row"><div class="e">' + esc(p.emoji) + '</div>'
+        + '<div class="t">' + esc(p.title) + '<small>' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' · 🪙 ' + p.price + '</small></div></div>';
+    }).join('')
+    : '<div class="empty">Пока ничего не куплено</div>';
+}
+
+function renderSettings() {
+  const nameField = $('#nameField');
+  if (document.activeElement !== nameField) nameField.value = state.name || '';
+  $$('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.themeSet === state.settings.theme));
+  $('#soundSwitch').classList.toggle('on', !!state.settings.sound);
+  $('#hapticsSwitch').classList.toggle('on', !!state.settings.haptics);
+
+  // напоминания
+  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  $('#permState').textContent = perm === 'granted' ? '✅ Уведомления разрешены'
+    : perm === 'denied' ? '⛔️ Уведомления запрещены — включи их в настройках iPhone для этого сайта'
+    : perm === 'unsupported' ? 'Уведомления не поддерживаются этим браузером'
+    : 'Разрешение ещё не выдано';
+  $('#enableNotifBtn').textContent = perm === 'granted' ? 'Уведомления включены' : 'Разрешить уведомления';
+  $('#enableNotifBtn').disabled = perm === 'granted' || perm === 'unsupported';
+
+  $('#reminderList').innerHTML = state.settings.reminders.map(r =>
+    '<div class="set-row">'
+    + '<div class="lbl">' + esc(r.title) + '<small>каждый день</small></div>'
+    + '<input class="field time-field" type="time" value="' + esc(r.time) + '" data-remtime="' + esc(r.id) + '">'
+    + '<button class="switch ' + (r.enabled ? 'on' : '') + '" data-remtoggle="' + esc(r.id) + '" aria-label="Включить напоминание"></button>'
+    + '</div>').join('') + '<button class="btn grey small" id="addReminderBtn" style="width:100%; margin-top:10px;">＋ Напоминание</button>';
+
+  // задачи
+  $('#taskEditor').innerHTML = state.tasks.map(t =>
+    '<div class="edit-row"><div class="e">' + esc(t.emoji) + '</div>'
+    + '<div class="t">' + esc(t.title) + '<small>+' + t.xp + ' XP</small></div>'
+    + '<button class="icon-btn" data-edittask="' + esc(t.id) + '" aria-label="Изменить">✏️</button>'
+    + '</div>').join('') || '<div class="empty">Пусто</div>';
+
+  // награды
+  $('#rewardEditor').innerHTML = state.rewards.map(r =>
+    '<div class="edit-row"><div class="e">' + esc(r.emoji) + '</div>'
+    + '<div class="t">' + esc(r.title) + '<small>🪙 ' + r.price + '</small></div>'
+    + '<button class="icon-btn" data-editreward="' + esc(r.id) + '" aria-label="Изменить">✏️</button>'
+    + '</div>').join('') || '<div class="empty">Пусто</div>';
+
+  $('#buildInfo').textContent = 'версия ' + BUILD;
+}
+
+function renderAll() {
+  renderHeader();
+  renderToday();
+  renderProgress();
+  renderShop();
+  renderSettings();
+}
+
+/* ---------------------------------- UI ------------------------------------ */
+/* Тост */
+let toastTimer = null;
+function toast(text) {
+  const el = $('#toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+/* Вибрация */
+function buzz(ms) {
+  if (!state.settings.haptics) return;
+  try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) { /* нет — и ладно */ }
+}
+
+/* Звук: короткий блип на Web Audio, без файлов */
+let audioCtx = null;
+function blip(freq) {
+  if (!state.settings.sound) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = audioCtx || new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq || 660, t);
+    o.frequency.exponentialRampToValueAtTime((freq || 660) * 1.5, t + 0.09);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.22);
+  } catch (e) { /* звук — необязательное улучшение */ }
+}
+function fanfare() {
+  if (!state.settings.sound) return;
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f), i * 110));
+}
+
+/* Конфетти на canvas: только трансформации, без перерисовки DOM */
+const confetti = (function () {
+  const cv = $('#confetti');
+  let ctx = null;
+  try { ctx = cv && cv.getContext ? cv.getContext('2d') : null; } catch (e) { ctx = null; }
+  let parts = [], raf = null;
+
+  function resize() {
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.floor(window.innerWidth * dpr);
+    cv.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function burst(count) {
+    if (!ctx) return;
+    resize();
+    const colors = ['#58CC02', '#FFC800', '#CE82FF', '#FF86D0', '#1CB0F6', '#FF9600'];
+    for (let i = 0; i < (count || 80); i++) {
+      parts.push({
+        x: window.innerWidth / 2 + (Math.random() - 0.5) * 120,
+        y: window.innerHeight * 0.35,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -Math.random() * 9 - 3,
+        w: 6 + Math.random() * 7,
+        h: 8 + Math.random() * 8,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.3,
+        c: colors[(Math.random() * colors.length) | 0],
+        life: 90 + Math.random() * 40
+      });
+    }
+    cv.style.display = 'block';
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function loop() {
+    if (!ctx) { raf = null; return; }
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    parts.forEach(p => {
+      p.vy += 0.22; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    parts = parts.filter(p => p.life > 0 && p.y < window.innerHeight + 60);
+    if (parts.length) {
+      raf = requestAnimationFrame(loop);
+    } else {
+      raf = null;
+      cv.style.display = 'none';
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  window.addEventListener('resize', () => { if (parts.length) resize(); });
+  return { burst: burst };
+})();
+
+/* Модалки: свой стек, без alert/confirm */
+const modalRoot = $('#modalRoot');
+const modalBack = $('#modalBack');
+let currentModal = null;
+const modalQueue = [];
+
+function openModal(opts) {
+  if (currentModal) { modalQueue.push(opts); return; }
+  currentModal = opts || {};
+  // убираем «хвосты» предыдущей модалки, чтобы не оставалось двух листов сразу
+  $$('.sheet').forEach(el => el.remove());
+  modalBack.classList.add('show');
+
+  const actions = currentModal.actions || [];
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
+  sheet.id = 'currentSheet';
+  sheet.innerHTML =
+    (currentModal.dismissible === false ? '' : '<button class="close" data-close aria-label="Закрыть">✕</button>')
+    + (currentModal.title ? '<h2>' + esc(currentModal.title) + '</h2>' : '')
+    + (currentModal.sub ? '<div class="sub">' + esc(currentModal.sub) + '</div>' : '')
+    + '<div class="sheet-body">' + (currentModal.body || '') + '</div>'
+    + (actions.length ? '<div class="actions">' + actions.map((a, i) =>
+      '<button class="btn ' + (a.kind || '') + '" data-act="' + i + '"' + (a.disabled ? ' disabled' : '') + '>' + a.label + '</button>'
+    ).join('') + '</div>' : '');
+
+  modalRoot.appendChild(sheet);
+  requestAnimationFrame(() => sheet.classList.add('show'));
+
+  sheet.addEventListener('click', e => {
+    const closeBtn = e.target.closest('[data-close]');
+    if (closeBtn) { closeModal(); return; }
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      const a = actions[Number(act.dataset.act)];
+      if (!a) return;
+      let r;
+      if (a.onClick) r = a.onClick(sheet);
+      if (r !== false) closeModal();
+    }
+  });
+
+  const firstInput = sheet.querySelector('input, textarea');
+  if (firstInput) setTimeout(() => { try { firstInput.focus(); } catch (e) {} }, 320);
+}
+
+function closeModal() {
+  const sheets = $$('.sheet');
+  const sheet = sheets.length ? sheets[sheets.length - 1] : null;
+  if (sheet) {
+    sheet.classList.remove('show');
+    setTimeout(() => sheet.remove(), 330);
+  }
+  modalBack.classList.remove('show');
+  const was = currentModal;
+  currentModal = null;
+  if (modalQueue.length) setTimeout(() => openModal(modalQueue.shift()), 340);
+  else if (was && was.onClose) setTimeout(was.onClose, 200);
+}
+
+modalBack.addEventListener('click', () => { if (currentModal && currentModal.dismissible !== false) closeModal(); });
+
+/* Модалка повышения уровня */
+function levelUpModal(level) {
+  confetti.burst(110);
+  fanfare();
+  openModal({
+    title: 'Новый уровень! 🎊',
+    sub: 'Ты растёшь, и это видно',
+    body: '<div class="big-emoji">🏅</div>'
+      + '<div style="text-align:center; font-size:34px; font-weight:900; margin:6px 0 2px;">Уровень ' + level + '</div>'
+      + '<div class="hint" style="text-align:center;">Так держать! До следующего — ' + (levelInfo(state.xp).need - levelInfo(state.xp).inLevel) + ' XP</div>',
+    actions: [{ label: 'Круто!', kind: '' }]
+  });
+}
+
+/* Модалка достижений (может открыться несколько подряд) */
+function achievementsModal(list) {
+  if (!list.length) return;
+  confetti.burst(90);
+  blip(880);
+  openModal({
+    title: list.length > 1 ? 'Новые достижения!' : 'Достижение открыто!',
+    sub: 'Так держать 💚',
+    body: '<div style="display:flex; flex-direction:column; gap:12px;">' + list.map(a =>
+      '<div class="card" style="display:flex; align-items:center; gap:12px; padding:12px;">'
+      + '<div style="font-size:30px;">' + a.emoji + '</div>'
+      + '<div><div style="font-weight:900;">' + esc(a.title) + '</div><div class="hint">' + esc(a.desc) + '</div></div>'
+      + '</div>').join('') + '</div>',
+    actions: [{ label: 'Ура!', kind: 'yellow' }]
+  });
+}
+
+/* ------------------------------ ОБРАБОТЧИКИ ------------------------------- */
+function onTaskTap(id) {
+  const k = nowKey();
+  const el = $('[data-task="' + id + '"]');
+  if (isDone(k, id)) {
+    if (uncompleteTask(id)) {
+      buzz(8);
+      renderAll();
+      toast('Отметка снята');
+    }
+    return;
+  }
+  const res = completeTask(id);
+  if (!res) return;
+  buzz([12, 40, 18]);
+  blip(660);
+  renderAll();
+  if (el) {
+    const fresh = $('[data-task="' + id + '"]');
+    if (fresh) { fresh.classList.add('pop'); setTimeout(() => fresh.classList.remove('pop'), 500); }
+  }
+  toast('+' + res.xp + ' XP · +' + res.coins + ' 🪙');
+  if (res.perfect) setTimeout(() => toast('Идеальный день! +25 XP 🎉'), 1200);
+  setTimeout(() => {
+    if (res.levelUp) levelUpModal(res.level);
+    achievementsModal(res.achievements);
+  }, 450);
+}
+
+$('#taskList').addEventListener('click', e => {
+  const t = e.target.closest('[data-task]');
+  if (t) onTaskTap(t.dataset.task);
+});
+
+/* Покупка награды */
+$('#rewardList').addEventListener('click', e => {
+  const b = e.target.closest('[data-buy]');
+  if (!b) return;
+  const r = state.rewards.find(x => x.id === b.dataset.buy);
+  if (!r) return;
+  if (state.coins < r.price) { toast('Не хватает ' + (r.price - state.coins) + ' 🪙'); return; }
+  openModal({
+    title: r.emoji + ' ' + r.title,
+    sub: 'Обменять ' + r.price + ' монет?',
+    body: '<div class="hint">Останется: 🪙 ' + (state.coins - r.price) + '</div>',
+    actions: [
+      { label: 'Купить за ' + r.price + ' 🪙', kind: 'yellow', onClick: () => {
+        if (purchaseReward(r.id)) {
+          confetti.burst(70);
+          fanfare();
+          buzz(20);
+          renderAll();
+          toast('Куплено! Приятного 💚');
+          achievementsModal(checkAchievements());
+        }
+      } },
+      { label: 'Потом', kind: 'grey' }
+    ]
+  });
+});
+
+/* Вкладки */
+function switchTab(name) {
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$$('.tab').forEach(t => t.addEventListener('click', () => { buzz(6); switchTab(t.dataset.tab); }));
+
+/* Настройки: имя, тема, звук, вибрация */
+$('#nameField').addEventListener('change', e => {
+  state.name = e.target.value.trim().slice(0, 24);
+  save();
+  renderHeader();
+  toast('Запомнила: ' + (state.name || 'без имени'));
+});
+
+$$('#themeSeg button').forEach(b => b.addEventListener('click', () => {
+  state.settings.theme = b.dataset.themeSet;
+  save();
+  applyTheme();
+  renderSettings();
+}));
+
+$('#soundSwitch').addEventListener('click', () => {
+  state.settings.sound = !state.settings.sound;
+  save();
+  renderSettings();
+  if (state.settings.sound) blip(700);
+});
+
+$('#hapticsSwitch').addEventListener('click', () => {
+  state.settings.haptics = !state.settings.haptics;
+  save();
+  renderSettings();
+  if (state.settings.haptics) buzz(20);
+});
+
+/* Напоминания: время и включение */
+$('#reminderList').addEventListener('click', e => {
+  const tg = e.target.closest('[data-remtoggle]');
+  if (tg) {
+    const r = state.settings.reminders.find(x => x.id === tg.dataset.remtoggle);
+    if (!r) return;
+    r.enabled = !r.enabled;
+    save();
+    renderSettings();
+    scheduleReminderTimer();
+    toast(r.enabled ? 'Напомню в ' + r.time : 'Напоминание выключено');
+    return;
+  }
+  if (e.target.closest('#addReminderBtn')) {
+    openModal({
+      title: 'Новое напоминание',
+      body: '<input class="field" id="newRemTitle" placeholder="Например, «Выпить воду»" maxlength="40" style="margin-bottom:10px;">'
+        + '<input class="field" id="newRemTime" type="time" value="12:00">',
+      actions: [{ label: 'Добавить', onClick: sheet => {
+        const title = ($('#newRemTitle', sheet).value || '').trim();
+        const time = $('#newRemTime', sheet).value || '12:00';
+        if (!title) { toast('Нужно название'); return false; }
+        state.settings.reminders.push({ id: uid(), title: title, time: time, enabled: true });
+        save(); renderSettings(); scheduleReminderTimer(); toast('Добавлено');
+      } }, { label: 'Отмена', kind: 'grey' }]
+    });
+  }
+});
+
+$('#reminderList').addEventListener('change', e => {
+  const inp = e.target.closest('[data-remtime]');
+  if (!inp) return;
+  const r = state.settings.reminders.find(x => x.id === inp.dataset.remtime);
+  if (!r) return;
+  r.time = inp.value || r.time;
+  save();
+  scheduleReminderTimer();
+  toast('Время: ' + r.time);
+});
+
+/* Редактор задач */
+$('#taskEditor').addEventListener('click', e => {
+  const b = e.target.closest('[data-edittask]');
+  if (!b) return;
+  const t = state.tasks.find(x => x.id === b.dataset.edittask);
+  if (t) editTaskModal(t);
+});
+$('#addTaskBtn').addEventListener('click', () => editTaskModal(null));
+
+function editTaskModal(task) {
+  const isNew = !task;
+  openModal({
+    title: isNew ? 'Новая задача' : 'Изменить задачу',
+    body: '<div style="display:flex; gap:10px; margin-bottom:10px;">'
+      + '<input class="field" id="tEmoji" maxlength="4" placeholder="🧹" value="' + (task ? esc(task.emoji) : '') + '" style="max-width:82px; text-align:center;">'
+      + '<input class="field" id="tTitle" placeholder="Название" value="' + (task ? esc(task.title) : '') + '">'
+      + '</div>'
+      + '<div class="hint" style="margin-bottom:6px;">Сколько XP за выполнение</div>'
+      + '<input class="field" id="tXp" type="number" inputmode="numeric" min="1" max="200" value="' + (task ? task.xp : 15) + '">',
+    actions: [
+      { label: 'Сохранить', onClick: sheet => {
+        const emoji = ($('#tEmoji', sheet).value || '').trim() || '⭐️';
+        const title = ($('#tTitle', sheet).value || '').trim();
+        const xp = Math.max(1, Math.min(200, parseInt($('#tXp', sheet).value, 10) || 10));
+        if (!title) { toast('Нужно название'); return false; }
+        if (isNew) state.tasks.push({ id: uid(), emoji: emoji, title: title, xp: xp });
+        else { task.emoji = emoji; task.title = title; task.xp = xp; }
+        save(); renderAll(); toast('Сохранено');
+      } },
+      ...(isNew ? [] : [{ label: 'Удалить задачу', kind: 'red', onClick: () => confirmDeleteTask(task) }]),
+      { label: 'Отмена', kind: 'grey' }
+    ]
+  });
+}
+
+function confirmDeleteTask(task) {
+  openModal({
+    title: 'Удалить задачу?',
+    sub: '«' + task.title + '» исчезнет из списка. История останется.',
+    actions: [
+      { label: 'Удалить', kind: 'red', onClick: () => {
+        state.tasks = state.tasks.filter(x => x.id !== task.id);
+        save(); renderAll(); toast('Удалено');
+      } },
+      { label: 'Оставить', kind: 'grey' }
+    ]
+  });
+}
+
+/* Редактор наград */
+$('#rewardEditor').addEventListener('click', e => {
+  const b = e.target.closest('[data-editreward]');
+  if (!b) return;
+  const r = state.rewards.find(x => x.id === b.dataset.editreward);
+  if (r) editRewardModal(r);
+});
+$('#addRewardBtn').addEventListener('click', () => editRewardModal(null));
+
+function editRewardModal(reward) {
+  const isNew = !reward;
+  openModal({
+    title: isNew ? 'Новая награда' : 'Изменить награду',
+    body: '<div style="display:flex; gap:10px; margin-bottom:10px;">'
+      + '<input class="field" id="rEmoji" maxlength="4" placeholder="🎁" value="' + (reward ? esc(reward.emoji) : '') + '" style="max-width:82px; text-align:center;">'
+      + '<input class="field" id="rTitle" placeholder="Название" value="' + (reward ? esc(reward.title) : '') + '">'
+      + '</div>'
+      + '<div class="hint" style="margin-bottom:6px;">Цена в монетах</div>'
+      + '<input class="field" id="rPrice" type="number" inputmode="numeric" min="1" max="9999" value="' + (reward ? reward.price : 50) + '">',
+    actions: [
+      { label: 'Сохранить', onClick: sheet => {
+        const emoji = ($('#rEmoji', sheet).value || '').trim() || '🎁';
+        const title = ($('#rTitle', sheet).value || '').trim();
+        const price = Math.max(1, Math.min(9999, parseInt($('#rPrice', sheet).value, 10) || 10));
+        if (!title) { toast('Нужно название'); return false; }
+        if (isNew) state.rewards.push({ id: uid(), emoji: emoji, title: title, price: price });
+        else { reward.emoji = emoji; reward.title = title; reward.price = price; }
+        save(); renderAll(); toast('Сохранено');
+      } },
+      ...(isNew ? [] : [{ label: 'Удалить награду', kind: 'red', onClick: () => confirmDeleteReward(reward) }]),
+      { label: 'Отмена', kind: 'grey' }
+    ]
+  });
+}
+
+function confirmDeleteReward(reward) {
+  openModal({
+    title: 'Удалить награду?',
+    sub: '«' + reward.title + '» больше не будет в магазине.',
+    actions: [
+      { label: 'Удалить', kind: 'red', onClick: () => {
+        state.rewards = state.rewards.filter(x => x.id !== reward.id);
+        save(); renderAll(); toast('Удалено');
+      } },
+      { label: 'Оставить', kind: 'grey' }
+    ]
+  });
+}
+
+/* Уведомления */
+function notificationsReady() { return 'Notification' in window; }
+
+async function askNotificationPermission() {
+  if (!notificationsReady()) { toast('Этот браузер не умеет уведомления'); return; }
+  try {
+    const p = await Notification.requestPermission();
+    renderSettings();
+    if (p === 'granted') {
+      toast('Уведомления включены ✅');
+      testNotification();
+    } else {
+      toast('Разрешение не выдано');
+    }
+  } catch (e) {
+    toast('Не удалось запросить разрешение');
+  }
+}
+
+async function showNotification(title, body, tag) {
+  try {
+    if (!notificationsReady() || Notification.permission !== 'granted') return false;
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, {
+          body: body,
+          icon: './icon-180.png',
+          badge: './icon-180.png',
+          tag: tag || 'reminder',
+          data: { url: './' }
+        });
+        return true;
+      }
+    }
+    // На iPhone конструктор Notification недоступен — нужен именно service worker
+    if (window.Notification) new Notification(title, { body: body, tag: tag || 'reminder' });
+    return true;
+  } catch (e) {
+    console.warn('Уведомление не показалось', e);
+    return false;
+  }
+}
+
+function testNotification() {
+  showNotification('Это проверка 💚', 'Если ты это видишь — напоминания работают').then(ok => {
+    if (!ok) toast('Уведомление не показалось — проверь разрешение');
+  });
+}
+
+/* Заглушка для будущих настоящих push: нужен сервер с VAPID-ключами.
+   Приём на стороне service worker уже реализован (событие 'push' в sw.js),
+   поэтому когда появится сервер — достаточно отправить ему подписку и слать push. */
+async function sendPushViaServer(payload) {
+  // TODO: заменить на реальный эндпоинт, например:
+  // const sub = await (await navigator.serviceWorker.getRegistration()).pushManager.getSubscription();
+  // await fetch('/api/push', { method: 'POST', body: JSON.stringify({ subscription: sub, payload: payload }) });
+  console.info('sendPushViaServer: сервер Web Push ещё не подключён', payload);
+  return false;
+}
+
+$('#enableNotifBtn').addEventListener('click', askNotificationPermission);
+$('#testNotifBtn').addEventListener('click', testNotification);
+
+function parseTime(s) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ''));
+  if (!m) return null;
+  const h = Number(m[1]), mi = Number(m[2]);
+  if (h > 23 || mi > 59) return null;
+  return { h: h, m: mi };
+}
+
+// Проверяем, не пора ли напомнить (только при открытом приложении)
+function reminderTick(now) {
+  now = now || new Date();
+  if (!notificationsReady() || Notification.permission !== 'granted') return;
+  const k = dayKey(now);
+  let changed = false;
+
+  // чистим старые записи журнала
+  Object.keys(state.reminderLog).forEach(key => {
+    if (now.getTime() - state.reminderLog[key] > 14 * 86400000) { delete state.reminderLog[key]; changed = true; }
+  });
+
+  state.settings.reminders.forEach(r => {
+    if (!r.enabled) return;
+    const t = parseTime(r.time);
+    if (!t) return;
+    const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), t.h, t.m, 0, 0);
+    const diff = now.getTime() - target.getTime();
+    const key = r.id + '@' + k;
+    if (diff >= 0 && diff <= 30 * 60000 && !state.reminderLog[key]) {
+      state.reminderLog[key] = now.getTime();
+      changed = true;
+      const done = dayDoneCount(k), total = state.tasks.length;
+      const body = (total > 0 && done >= total) ? 'Все задачи уже готовы — ты супер! 🎉' : 'Загляни: ' + done + ' из ' + total + ' на сегодня 💪';
+      showNotification(r.title, body, r.id);
+    }
+  });
+
+  if (changed) save();
+}
+
+let reminderTimer = null;
+function scheduleReminderTimer() {
+  clearTimeout(reminderTimer);
+  const now = new Date();
+  let soonest = null;
+  state.settings.reminders.forEach(r => {
+    if (!r.enabled) return;
+    const t = parseTime(r.time);
+    if (!t) return;
+    const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), t.h, t.m, 0, 0);
+    if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
+    const ms = target.getTime() - now.getTime();
+    if (!soonest || ms < soonest) soonest = ms;
+  });
+  if (soonest && soonest < 12 * 3600000) {
+    reminderTimer = setTimeout(() => {
+      reminderTick(new Date());
+      scheduleReminderTimer();
+    }, soonest + 1000);
+  }
+}
+
+/* Экспорт / импорт */
+function copyText(text) {
+  const done = () => toast('Скопировано');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => fallback());
+      return;
+    }
+  } catch (e) { /* ниже резервный путь */ }
+  fallback();
+  function fallback() {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    } catch (e) { toast('Скопируй вручную'); }
+  }
+}
+
+function exportData() {
+  const text = JSON.stringify(state, null, 2);
+  try {
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'zadachki-' + nowKey() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch (e) { /* на iOS скачивание может не сработать — ниже текст для копирования */ }
+
+  openModal({
+    title: 'Экспорт',
+    sub: 'Файл сохранён. Если iPhone его не сохранил — скопируй текст и сохрани в Заметки.',
+    body: '<textarea class="json-area" readonly id="expArea">' + esc(text) + '</textarea>',
+    actions: [
+      { label: 'Скопировать текст', kind: 'blue', onClick: () => copyText(text) },
+      { label: 'Закрыть', kind: 'grey' }
+    ]
+  });
+}
+
+function importData() {
+  openModal({
+    title: 'Импорт прогресса',
+    sub: 'Выбери файл или вставь текст сохранения',
+    body: '<input type="file" id="impFile" accept="application/json,.json,text/plain" style="display:block; width:100%; margin-bottom:10px; font-size:14px;">'
+      + '<textarea class="json-area" id="impArea" placeholder="Здесь появится JSON…"></textarea>',
+    actions: [
+      { label: 'Импортировать', kind: 'blue', onClick: sheet => {
+        const raw = ($('#impArea', sheet).value || '').trim();
+        if (!raw) { toast('Вставь JSON или выбери файл'); return false; }
+        let obj;
+        try { obj = JSON.parse(raw); } catch (e) { toast('Это не JSON'); return false; }
+        if (!obj || typeof obj !== 'object' || (!obj.days && !obj.tasks)) { toast('Не похоже на сохранение'); return false; }
+        state = migrate(obj);
+        save();
+        applyTheme();
+        renderAll();
+        toast('Прогресс загружен ✅');
+      } },
+      { label: 'Отмена', kind: 'grey' }
+    ]
+  });
+
+  setTimeout(() => {
+    const inp = $('#impFile');
+    if (!inp) return;
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { const ta = $('#impArea'); if (ta) ta.value = String(rd.result || ''); };
+      rd.onerror = () => toast('Не удалось прочитать файл');
+      rd.readAsText(f);
+    });
+  }, 100);
+}
+
+$('#exportBtn').addEventListener('click', exportData);
+$('#importBtn').addEventListener('click', importData);
+
+$('#resetBtn').addEventListener('click', () => {
+  openModal({
+    title: 'Сбросить прогресс?',
+    sub: 'XP, монеты, серия и достижения обнулятся. Имя и списки задач останутся.',
+    actions: [
+      { label: 'Да, сбросить', kind: 'red', onClick: () => {
+        const name = state.name, tasks = state.tasks, rewards = state.rewards, settings = state.settings, onboarded = state.onboarded;
+        state = defaultState();
+        state.name = name; state.tasks = tasks; state.rewards = rewards; state.settings = settings; state.onboarded = onboarded;
+        save(); renderAll(); toast('Начинаем с чистого листа');
+      } },
+      { label: 'Не надо', kind: 'grey' }
+    ]
+  });
+});
+
+/* Онбординг */
+function startOnboarding() {
+  openModal({
+    title: 'Привет! 💚',
+    sub: 'Я трекер маленьких побед. Как тебя зовут?',
+    dismissible: false,
+    body: '<div class="big-emoji" style="margin:4px 0 14px;">🐣</div>'
+      + '<input class="field" id="onbName" placeholder="Например, Аня" maxlength="24" autocomplete="off">',
+    actions: [{ label: 'Поехали!', onClick: sheet => {
+      const v = ($('#onbName', sheet).value || '').trim();
+      if (!v) { toast('Напиши имя 🙂'); return false; }
+      state.name = v.slice(0, 24);
+      state.onboarded = true;
+      save();
+      renderAll();
+      toast('Приятно познакомиться, ' + state.name + '!');
+      setTimeout(() => { confetti.burst(60); blip(780); }, 300);
+    } }]
+  });
+}
+
+/* Полночь и возврат в приложение */
+let lastDay = nowKey();
+function tick() {
+  const today = nowKey();
+  if (today !== lastDay) {
+    lastDay = today;
+    rolloverCheck();
+    renderAll();
+    toast('Новый день — новые задачи 🌤');
+  }
+  reminderTick();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    rolloverCheck();
+    renderAll();
+    reminderTick();
+    scheduleReminderTimer();
+  }
+});
+window.addEventListener('focus', () => { reminderTick(); });
+
+/* Service worker: офлайн-кеш и уведомления */
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('./sw.js').then(() => {
+    // если разрешение уже есть — проверим, не пропустили ли напоминание
+    reminderTick();
+  }).catch(err => console.warn('Service worker не зарегистрирован (нужен HTTPS)', err));
+}
+
+window.addEventListener('load', registerServiceWorker);
+
+/* Старт */
+function init() {
+  applyTheme();
+  rolloverCheck();
+  renderAll();
+  if (!state.onboarded) startOnboarding();
+  scheduleReminderTimer();
+  setInterval(tick, 30000);
+}
+
+init();
+
+/* Отладочный доступ (пригодится в консоли Safari и в тестах) */
+window.__tracker = {
+  get state() { return state; },
+  set state(v) { state = migrate(v); },
+  completeTask: completeTask,
+  uncompleteTask: uncompleteTask,
+  computeStreak: computeStreak,
+  rolloverCheck: rolloverCheck,
+  levelInfo: levelInfo,
+  checkAchievements: checkAchievements,
+  dayKey: dayKey,
+  addDays: addDays,
+  purchaseReward: purchaseReward,
+  ACHIEVEMENTS: ACHIEVEMENTS,
+  save: save,
+  renderAll: renderAll
+};
+</script>
+</body>
+</html>
